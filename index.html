@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação - Summit 2026</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    max-width: 1100px; margin: 0 auto; padding: 20px;
+    background: #f7f7f5; color: #222; line-height: 1.5;
+  }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  .subtitle { color: #666; font-size: 14px; margin-bottom: 20px; }
+
+  .barra-top {
+    position: sticky; top: 0; z-index: 100;
+    background: white; border: 1px solid #ddd; border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .linha-superior {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .linha-superior label { font-size: 13px; color: #555; font-weight: 500; }
+  .linha-superior select, .linha-superior input[type=text] {
+    padding: 7px 10px; font-size: 13px;
+    border: 1px solid #ccc; border-radius: 6px; background: white;
+  }
+  .linha-superior input[type=text] { flex: 1; min-width: 200px; }
+  .linha-superior button {
+    padding: 7px 12px; font-size: 13px; cursor: pointer;
+    border: 1px solid #2d7a3e; border-radius: 6px;
+    background: #2d7a3e; color: white; font-weight: 500;
+  }
+  .linha-superior button:hover { background: #246330; }
+  .linha-superior button.sec { background: #666; border-color: #666; }
+  .linha-superior button.filtro { background: white; color: #444; border-color: #ccc; }
+  .linha-superior button.filtro.ativo { background: #2d7a3e; color: white; border-color: #2d7a3e; }
+
+  .progresso-bar {
+    height: 8px; background: #eee; border-radius: 4px; overflow: hidden;
+    margin-top: 8px;
+  }
+  .progresso-fill {
+    height: 100%; background: linear-gradient(90deg, #2d7a3e, #4eb968);
+    transition: width 0.4s ease;
+  }
+  .stats {
+    display: flex; gap: 16px; font-size: 12px; color: #666;
+    margin-top: 6px; flex-wrap: wrap;
+  }
+  .stats b { color: #222; font-size: 13px; }
+
+  .trabalho {
+    background: white; border: 1px solid #ddd; border-radius: 8px;
+    padding: 18px 22px; margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: all 0.3s ease;
+    border-left: 5px solid #ddd;
+  }
+  .trabalho.parcial { border-left-color: #f0ad4e; background: #fffbf2; }
+  .trabalho.completo { border-left-color: #2d7a3e; background: #f4faf3; }
+  .trabalho.foco { box-shadow: 0 0 0 3px #f0ad4e, 0 4px 12px rgba(0,0,0,0.1); }
+  .trabalho.oculto { display: none; }
+
+  .separador {
+    text-align: center; color: #888; font-family: monospace;
+    font-size: 12px; margin: 0 0 12px;
+    padding-bottom: 8px; border-bottom: 1px dashed #ddd;
+  }
+  .titulo-trab {
+    font-size: 16px; font-weight: bold; text-transform: uppercase;
+    margin: 0 0 6px; color: #1a1a1a; line-height: 1.4;
+    padding: 4px 8px; border-radius: 4px; display: inline-block;
+    transition: background 0.3s;
+  }
+  .trabalho.parcial .titulo-trab { background: #fef3d9; }
+  .trabalho.completo .titulo-trab { background: #d4ecd0; }
+  .nome-autor {
+    font-size: 14px; font-weight: bold; text-transform: uppercase;
+    color: #444; margin: 8px 0 14px;
+  }
+  .campo { margin: 8px 0; font-size: 13.5px; }
+  .campo-label {
+    color: #666; font-size: 12px; font-weight: 600;
+    margin-bottom: 2px; font-style: italic;
+  }
+  .campo-valor {
+    color: #222; padding-left: 12px;
+    border-left: 2px solid #e5e5e5; line-height: 1.6;
+  }
+  .descricao {
+    max-height: 180px; overflow-y: auto; background: #fafaf8;
+    padding: 10px 12px; border-radius: 4px;
+    border-left: 2px solid #e5e5e5; font-size: 13px; line-height: 1.65;
+  }
+
+  .avaliacao-box {
+    margin-top: 18px; padding: 16px;
+    background: #f0f7ed; border: 1px solid #cfe0c4;
+    border-radius: 6px;
+  }
+  .avaliacao-titulo {
+    font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    color: #2d5a1f; text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .progresso-trab {
+    font-size: 11px; color: #555; font-weight: 500;
+    background: white; padding: 3px 8px; border-radius: 10px;
+    text-transform: none;
+  }
+  .selects-linha {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .select-grupo label {
+    display: block; font-size: 12px; color: #555;
+    font-weight: 600; margin-bottom: 4px;
+  }
+  .avaliacao-box select {
+    width: 100%; padding: 8px 10px;
+    border: 1px solid #bbb; border-radius: 4px;
+    font-size: 13px; background: white;
+  }
+  .nota-linha {
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 12px; align-items: center;
+    padding-top: 12px; border-top: 1px solid #cfe0c4;
+  }
+  .nota-linha label { font-size: 13px; color: #333; font-weight: 600; }
+  .btn-salvar {
+    padding: 8px 16px; border: 1px solid #2d7a3e; border-radius: 4px;
+    background: #2d7a3e; color: white; font-weight: 500;
+    cursor: pointer; font-size: 13px;
+  }
+  .btn-salvar:hover { background: #246330; }
+  .status-save {
+    font-size: 12px; color: #2d7a3e; margin-top: 10px;
+    font-weight: 500; min-height: 16px;
+  }
+
+  .badge {
+    display: inline-block; background: #fff3cd; color: #856404;
+    padding: 3px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 600;
+    margin-left: 8px; vertical-align: middle;
+  }
+  .badge.completo { background: #c8e6c9; color: #1b5e20; }
+  .badge.parcial { background: #ffe0b2; color: #8a4a00; }
+
+  .historico {
+    margin-top: 10px; font-size: 12px; color: #555;
+    background: white; padding: 8px 10px;
+    border-radius: 4px; border: 1px solid #e5e5e5;
+  }
+  .historico-item { padding: 2px 0; }
+  .historico-item .crit-tag {
+    display: inline-block; background: #e8f0fe; color: #1a5490;
+    padding: 1px 6px; border-radius: 8px;
+    margin: 0 2px; font-weight: 500; font-size: 11px;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .historico-item .crit-tag:hover { background: #c8dcfb; }
+  .crit-x {
+    margin-left: 4px; color: #c43030; font-weight: bold;
+    cursor: pointer; padding: 0 3px; border-radius: 3px;
+  }
+  .crit-x:hover { background: #ffd6d6; }
+  .btn-limpar-aval {
+    margin-left: 8px; font-size: 10px; padding: 2px 6px;
+    background: #fff; border: 1px solid #c43030; color: #c43030;
+    border-radius: 8px; cursor: pointer; font-weight: 500;
+  }
+  .btn-limpar-aval:hover { background: #ffe5e5; }
+  .historico-dica {
+    margin-top: 6px; padding-top: 6px;
+    font-size: 10px; color: #999; font-style: italic;
+    border-top: 1px dashed #e5e5e5;
+  }
+  .historico-vazio { color: #999; font-style: italic; }
+
+  .btn-flutuante {
+    position: fixed; bottom: 20px; right: 20px; z-index: 200;
+    padding: 12px 18px; background: #2d7a3e; color: white;
+    border: none; border-radius: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    font-weight: 500; cursor: pointer; font-size: 14px;
+  }
+  .btn-flutuante:hover { background: #246330; }
+  .btn-flutuante:disabled { background: #aaa; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<h1>Trabalhos Inscritos — Summit 2026</h1>
+<p class="subtitle">Plataforma de avaliação · 57 trabalhos · 13 avaliadores · 4 critérios</p>
+
+<div class="barra-top">
+  <div class="linha-superior">
+    <label>Avaliador:</label>
+    <select id="avaliador-global" onchange="render()">
+      <option value="">— selecione seu nome —</option>
+      <option>Amanda Coutinho</option>
+      <option>Bárbara Costa</option>
+      <option>Brendon Cantuária</option>
+      <option>Camila Damasceno</option>
+      <option>Dhemerson Cociane</option>
+      <option>Gabrielle Nunes</option>
+      <option>Julia Shimbo</option>
+      <option>Marisa Fonseca</option>
+      <option>Priscila Claro</option>
+      <option>Pedro Alves</option>
+      <option>Pedro Galve</option>
+      <option>Roberta Rocha</option>
+      <option>Vinicius Picanço</option>
+    </select>
+    <input type="text" id="busca" placeholder="Buscar por título, autor, tema..." oninput="render()">
+    <button onclick="exportarJSON()">⬇ JSON</button>
+    <button onclick="exportarCSV()" style="background:#1a5490;border-color:#1a5490;">⬇ CSV (tabela)</button>
+    <button class="sec" onclick="importarJSON()">⬆ Importar</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none" onchange="processarImport(event)">
+  </div>
+  <div class="linha-superior">
+    <span style="font-size:12px;color:#666;font-weight:500">Filtrar:</span>
+    <button class="filtro ativo" data-filtro="todos" onclick="setFiltro('todos')">Todos</button>
+    <button class="filtro" data-filtro="nao" onclick="setFiltro('nao')">Não avaliados</button>
+    <button class="filtro" data-filtro="parcial" onclick="setFiltro('parcial')">Parciais</button>
+    <button class="filtro" data-filtro="completo" onclick="setFiltro('completo')">Completos</button>
+  </div>
+  <div class="progresso-bar"><div class="progresso-fill" id="prog" style="width:0%"></div></div>
+  <div class="stats">
+    <span><b id="s-completos">0</b> completos</span>
+    <span><b id="s-parciais">0</b> parciais</span>
+    <span><b id="s-nao">57</b> não avaliados</span>
+    <span style="margin-left:auto"><b id="s-pct">0%</b> do seu progresso</span>
+  </div>
+</div>
+
+<div id="lista-trabalhos"></div>
+
+<div id="painel-consolidacao" style="margin-top: 40px; background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px;">
+  <h2 style="margin: 0 0 8px; font-size: 20px;">📊 Consolidação Final</h2>
+  <p style="color: #666; font-size: 13px; margin: 0 0 16px;">Visão geral de todas as avaliações registradas. Atualiza em tempo real conforme você avalia.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px;">
+    <div style="background: #f4faf3; padding: 12px; border-radius: 6px; border-left: 4px solid #2d7a3e;">
+      <div style="font-size: 11px; color: #666; text-transform: uppercase; font-weight: 600;">Total de avaliações</div>
+      <div style="font-size: 24px; font-weight: bold; color: #2d7a3e;" id="cons-total">0</div>
+    </div>
+    <div style="background: #fffbf2; padding: 12px; border-radius: 6px; border-left: 4px solid #f0ad4e;">
+      <div style="font-size: 11px; color: #666; text-transform: uppercase; font-weight: 600;">Trabalhos avaliados</div>
+      <div style="font-size: 24px; font-weight: bold; color: #8a4a00;" id="cons-trab">0 / 57</div>
+    </div>
+    <div style="background: #f0f4fb; padding: 12px; border-radius: 6px; border-left: 4px solid #1a5490;">
+      <div style="font-size: 11px; color: #666; text-transform: uppercase; font-weight: 600;">Avaliadores ativos</div>
+      <div style="font-size: 24px; font-weight: bold; color: #1a5490;" id="cons-aval">0 / 13</div>
+    </div>
+    <div style="background: #f9f0fb; padding: 12px; border-radius: 6px; border-left: 4px solid #6a1b8a;">
+      <div style="font-size: 11px; color: #666; text-transform: uppercase; font-weight: 600;">Média geral</div>
+      <div style="font-size: 24px; font-weight: bold; color: #6a1b8a;" id="cons-media">—</div>
+    </div>
+  </div>
+
+  <h3 style="font-size: 15px; margin: 20px 0 10px;">Tabela consolidada (uma linha por avaliação)</h3>
+  <div style="overflow-x: auto; max-height: 500px; overflow-y: auto; border: 1px solid #e5e5e5; border-radius: 4px;">
+    <table id="tabela-consolidacao" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+      <thead style="background: #f7f7f5; position: sticky; top: 0;">
+        <tr>
+          <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">#</th>
+          <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">Trabalho</th>
+          <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">Autor</th>
+          <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">Avaliador</th>
+          <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ddd;" title="1) Explicitou uso do dado">C1</th>
+          <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ddd;" title="2) Clareza do resumo">C2</th>
+          <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ddd;" title="3) Impacto/importância">C3</th>
+          <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ddd;" title="4) Afiliação institucional">C4</th>
+          <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ddd; background: #fff3cd;">Média</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-consolidacao"></tbody>
+    </table>
+  </div>
+  <p style="font-size: 11px; color: #999; margin-top: 10px;">C1: Uso do dado · C2: Clareza · C3: Impacto · C4: Afiliação</p>
+
+  <h3 style="font-size: 15px; margin: 24px 0 10px;">Ranking de trabalhos (por média)</h3>
+  <div style="overflow-x: auto; max-height: 400px; overflow-y: auto; border: 1px solid #e5e5e5; border-radius: 4px;">
+    <table id="tabela-ranking" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+      <thead style="background: #f7f7f5; position: sticky; top: 0;">
+        <tr>
+          <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">Pos.</th>
+          <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">Trabalho</th>
+          <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ddd;">Nº avaliadores</th>
+          <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ddd;">Média</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-ranking"></tbody>
+    </table>
+  </div>
+</div>
+
+<button class="btn-flutuante" id="btn-proximo" onclick="irParaProximo()">→ Próximo não avaliado</button>
+
+<script>
+const TRABALHOS = [
+  {
+    "id": 1,
+    "titulo": "Análise Temporal da Paisagem na Bacia do Rio Cachoeira: Dinâmica das Formações Florestais e Pressões Antrópicas na Mata Atlântica",
+    "nome": "Ernesto Santana dos Reis",
+    "instituicao": "Universidade Estadual de Santa Cruz",
+    "autores": "Ernesto Santana dos Reis e Marciel Elio Rodrigues",
+    "inst_autores": "Universidade Estadual de Santa Cruz (UESC) e Universidade Estadual do Sudoeste da Bahia (UESB)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Gestão e planejamento territorial, Políticas Públicas",
+    "necessidade": "Especial não, apenas acesso a equipamento para reprojeção da apresentação.",
+    "tema": "Uso e cobertura da terra/Desmatamento/Agropecuária",
+    "descricao": "O trabalhorepresenta um dos capítulos da Tese de Doutorado intitulada: \"REGULARIZAÇÃO AMBIENTAL DE IMÓVEIS RURAIS: UMA ABORDAGEM UTILIZANDO O CADASTRO TERRITORIAL E INDICADORES AMBIENTAIS NA CONSERVAÇÃO DE BACIAS HIDROGRÁFICAS\". As modificações antrópicas de uso da terra têm remodelado intensamente paisagens tropicais, tornando essencial compreender suas trajetórias para subsidiar prioridades de conserv ação e restauração. Este estudo analisou a dinâmica espaço-temporal do uso e cobertura da terra na bacia do rio Cachoeira (Bahia, Brasil) entre 1985 e 2022, com ênfase nas formações florestais da Mata Atlântica, Floresta Ombrófila Densa (FOD),  Floresta Estacional Semidecidual (FES) e Floresta Estacional Decidual (FED). Foram utilizados dados da Coleção 8 do MapBiomas, integrados a análises em SIG e métodos estatísticos incluindo análises de regressão linear, taxas anuais de variação e Análise de Componentes Principais (PCA). Em escala de bacia, observou-se tendência persistente de redução da cobertura florestal (β = −0,12 pp/ano; p-valor HAC (Newey–West) < 0,001), resultados adicionais de tendência monotônica e magnitude reforçaram a direção geral observada, em um contexto já antropizado desde 1985, com pastagens como uso dominante (45,6%) e floresta como segunda classe (36,2%). A PCA confirmou o gradiente florestal–antrópico como eixo principal de transformação da bacia, evidenciando a transição das décadas de 1980–1990 para um mosaico mais agrícola e silvicultural a partir de 2010, com sinais recentes de estabilização que devem ser interpretados com cautela. A integração entre sensoriamento remoto, análises estatísticas e geotecnologias mostrou-se eficaz para identificar tendências de longo prazo, períodos críticos e vetores de mudança, oferecendo base robusta para orientar estratégias territorialmente diferenciadas de gestão, conservação e restauração em bacias tropicais sob pressão antrópica."
+  },
+  {
+    "id": 2,
+    "titulo": "Evolução da ocupação do solo por cana de açúcar do solo no NE do Estado de São Paulo 1985 - 2020",
+    "nome": "Gerardo Kuntschik",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Gerardo Kuntschik; Alexandre Toshiro Igari; Paulo Santos de Almeida",
+    "inst_autores": "Escola de Artes, Ciências e Humanidades, Universidade de São Paulo",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação",
+    "necessidade": "Projetor tipo datashow",
+    "tema": "Uso e cobertura da Terra/ Agricultura",
+    "descricao": "O trabalho analisa as mudanças na ocupação do solo na região nordeste do Estado de São Paulo, com ênfase na evolução da área destinada ao cultivo de cana-de-açúcar entre 1985 e 2020, considerando intervalos de cinco anos no entorno de usinas sucroalcooleiras. Além de evidenciar a tendência de expansão da cobertura por cana, a pesquisa também considera as transições entre diferentes usos do solo, incorporando essas dinâmicas à interpretação dos resultados."
+  },
+  {
+    "id": 3,
+    "titulo": "Analise dinâmica da cobertura vegetal em áreas urbanas e implicações nos direcionamentos de ilhas de calor",
+    "nome": "Clayton Ribeiro Barreto",
+    "instituicao": "Prefeitura de Guarulhos",
+    "autores": "clayton e elisabeth",
+    "inst_autores": "SVCS",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Solo, Clima (Atmosfera e Risco Climático), MapBiomas Alerta",
+    "grupo": "Governo Municipal",
+    "aplicacao": "Políticas Públicas, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental, Oportunidades de negócios e avaliação de riscos",
+    "necessidade": "não",
+    "tema": "Aplicações para o estudo e planejamento de áreas urbanas",
+    "descricao": "A dinâmica da cobertura vegetal em áreas urbanas tem se tornado um dos principais indicadores ambientais para avaliação da qualidade de vida e da resiliência climática nos municípios. O crescimento urbano desordenado, associado à supressão de áreas verdes, contribui diretamente para a intensificação de fenômenos como ilhas de calor, aumento da impermeabilização do solo e maior vulnerabilidade a eventos climáticos extremos.\nNeste contexto, o uso de geotecnologias e sensoriamento remoto tem se destacado como ferramenta essencial para o monitoramento temporal da vegetação. Dados provenientes de satélites como o Sentinel-2 permitem a análise multitemporal da cobertura vegetal por meio de índices espectrais, como o NDVI, possibilitando identificar padrões de evolução ou regressão da vegetação ao longo dos anos.\nAlém disso, a integração dessas informações com dados de uso e ocupação do solo, relevo (declividade) e expansão urbana possibilita uma análise mais robusta das relações entre a perda de vegetação e o surgimento de microclimas urbanos adversos, como as ilhas de calor.\nNeste estudo, propõe-se a análise da evolução da vegetação em um período de cinco anos, correlacionando os resultados com fatores físicos e antrópicos, visando identificar áreas críticas, compreender as possíveis causas das alterações e subsidiar ações de planejamento urbano, fiscalização ambiental e mitigação de riscos."
+  },
+  {
+    "id": 4,
+    "titulo": "Evolução do uso do solo em microbacias hidrográficas do rio Parnaíba na região de Floriano - PI",
+    "nome": "Rogério Nora Lima",
+    "instituicao": "UFPI/Campus Amilcar Ferreira Sobral",
+    "autores": "Rogério Nora Lima",
+    "inst_autores": "UFPI?CAFS",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Água, Degradação, Urbano",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação, Notícias/Subsídio ao debate público/Comunicação, Gestão e planejamento territorial",
+    "necessidade": "não",
+    "tema": "Uso e cobertura da terra/Biodiversidade e Ecologia da Paisagem",
+    "descricao": "Foram feitas classificações do uso do solo em microbacias hidrográficas do rio Parnaíba na região de Floriano - PI em diferentes datas e aplicadas algumas abordagens de ecologia da paisagem visando a conservação de remanescentes e/ou APPs."
+  },
+  {
+    "id": 5,
+    "titulo": "MapBiomas e a revisão do Plano Diretor do Município de Vinhedo: avanços e dilemas",
+    "nome": "Maria Tereza Araujo Silveira Mello",
+    "instituicao": "Coletivo Refloresta Vinhedo / Comissão de Acompanhamento da Revista do Plano Diretor de Vinhedo",
+    "autores": "Maria Tereza Araujo Silveira Mello",
+    "inst_autores": "Coletivo Refloresta Vinhedo / Comissão de Acompanhamento da Revisão do Plano Diretor de Vinhedo",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária",
+    "grupo": "ONG/Redes/GTs",
+    "aplicacao": "Gestão e planejamento territorial, Políticas Públicas",
+    "necessidade": "Não. Só projetor.",
+    "tema": "Aplicações em Gestão e Políticas Públicas",
+    "descricao": "O trabalho pretende mostrar a eficácia do uso dos dados da cobertura florestal, desmatamento e superfície de água nas discussões sobre a revisão do Plano Diretor Municipal da cidade. E como esses indicadores estão pautando as discussões sobre a mudança do uso da terra em um município que já se enquadra no cenário de crise hídrica histórica.\nEsse trabalho, na sua 1ª versão, foi apresentado na 1ª edição do MapBiomas User Summit 2025, no painel de Políticas Públicas."
+  },
+  {
+    "id": 6,
+    "titulo": "Integrando compensações ambientais e déficits da LPVN na modelagem de corredores ecológicos entre unidades de conservação.",
+    "nome": "Eduardo Oliveira Toledo",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Eduardo O. Toledo, Santiago S. M. Toda, Carlos D. C. Oliveira, Paulo G. Molin, Matheus P. Ferreira",
+    "inst_autores": "Universidade Politécnica de Madrid (UPM), Universidade Federal de São Carlos (UFSCar), Universidade de São Paulo (USP)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Suporte para Banner",
+    "tema": "Biodiversidade e Ecologia da Paisagem",
+    "descricao": "A fragmentação de habitats, causada pelo avanço da fronteira agrícola e urbanização, isola populações de fauna e compromete o fluxo gênico. Este trabalho buscou modelar corredores ecológicos estratégicos e validar se os instrumentos de regularização ambiental, especificamente os Termos de Compromisso de Recuperação Ambiental (TCRAs) e os déficits de vegetação nativa, possuem escala suficiente para viabilizar a implementação física dessa conectividade na paisagem. A identificação das rotas utilizou o algoritmo de caminho de custo mínimo (Least-Cost Path). A base fundamental para o cálculo foi a série histórica de cobertura e uso da terra do MapBiomas, que permitiu criar uma superfície de resistência de deslocamento. Nessa matriz, foram atribuídos pesos distintos às classes de uso: áreas de vegetação nativa receberam baixa resistência, enquanto zonas urbanas e infraestruturas receberam custos elevados, simulando o comportamento real da fauna. Os resultados demonstraram que o passivo ambiental acumulado e as obrigações legais dos TCRAs são plenamente capazes de sustentar a criação dos corredores projetados. Conclui-se que os mecanismos jurídicos e os déficits de reserva legal existentes não apenas permitem, mas oferecem o suporte físico necessário para restaurar a conectividade ecológica sem a necessidade de novos dispositivos legais."
+  },
+  {
+    "id": 7,
+    "titulo": "TransCerrado: uma expedição científica de bicicleta",
+    "nome": "Paulo Moutinho",
+    "instituicao": "Instituto de Pesquisa Ambiental da Amazônia",
+    "autores": "Moutinho, P., Marcio Bittencourt, Veronica Foltynek, Valderli Piontekowski, e Carol Resignoli.",
+    "inst_autores": "Instituto de Pesquisa Ambiental da Amazônia e Rebas do Cerrado",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Pastagem",
+    "grupo": "ONG/Redes/GTs",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Data-show",
+    "tema": "?",
+    "descricao": "O TransCerrado é uma expedição científica realizada de bicicleta em prol da preservação do Cerrado, a savana mais biodiversa do mundo e o segundo maior bioma brasileiro. Criada em 2019 pelo IPAM Amazônia, a iniciativa nasceu com o propósito de colocar pesquisadores ciclistas em contato com a realidade de chão que o bioma enfrenta. Escutar os testemunhos daqueles que vivem as transformações do Cerrado é matéria-prima para os pesquisadores. E a bicicleta é perfeita para tanto, já que exige uma interação intensa com pessoas ao longo dos trajetos. Nós apresentaremos os resultados das sete expedições realizadas  entre 2019 e 2025. Em todas as edições do TransCerrado, os dados gerados pelo Mapbiomas foram fundamentais para as análises quanto ao uso da terra, áreas atingidas por incêndios e variações em superfícies de água. Foram inúmeros relatos que confirmam aumento de desmate e fogo, além de reduções alarmantes de disponibilidade de água, incluindo aquela para o consumo humano. ."
+  },
+  {
+    "id": 8,
+    "titulo": "Ecological heterogeneity in global warming across terrestrial biomes",
+    "nome": "Márcio Poletti Laurini",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Márcio Poletti Laurini, Vitor Salomão Recacho, Adriano Barasal Morales, Luigi Lombardo and Pedro Luiz Valls Pereira",
+    "inst_autores": "University of São Paulo, University of Twente and Fundação Getúlio Vargas",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), MapBiomas Alerta, Monitor do Crédito Rural",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental",
+    "necessidade": "não",
+    "tema": "Desastres naturais e mudanças climáticas",
+    "descricao": "Global warming is often summarised as a planetary average, yet climate exposure is experienced through ecosystems whose thermal histories differ in magnitude, timing and variability. We reorganise global monthly near-surface temperature records from 1948--2025 around 846 RESOLVE ecoregions nested within 14 terrestrial biomes and estimate a hierarchical Bayesian model that separates long-run warming, seasonality and multi-year variability while accounting for ecological adjacency and sub-biome persistence. Warming is widespread but uneven. The largest end-of-period increases occur in tundra and several tropical and wetland-associated biomes, whereas temperate systems warm more gradually and some montane and temperate conifer biomes show noisy early-versus-late contrasts. Model comparison shows that allowing sub-biome deviations to evolve dynamically, while smoothing across ecologically adjacent regions, improves fit substantially. Aligning temperature trajectories with biome boundaries yields an interpretable exposure layer for biodiversity risk, conservation planning and climate adaptation."
+  },
+  {
+    "id": 9,
+    "titulo": "Extensão rural e monitoramento apícola integrados: resíduos de pesticidas no mel e sua relação com áreas de forrageio em apiários de São Paulo",
+    "nome": "Thiago Svacina",
+    "instituicao": "Centro de Energia Nuclear na Agricultura",
+    "autores": "Thiago Svacina, Teresa M. L. Mafra, Júlio M. Farias, Leonardo S. Francesco, Rodrigo F. Pimpinato, Kassio F. Mendes",
+    "inst_autores": "Centro de Energia Nuclear na Agricultura, Universidade de São Paulo\nEscola Superior de Agricultura \"Luiz de Queiroz\", Universidade de São Paulo",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Agricultura, Pastagem, Urbano",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não.",
+    "tema": "Uso e cobertura da terra/Agricultura",
+    "descricao": "A intensificação do uso de pesticidas em paisagens agrícolas heterogêneas levanta preocupações quanto à contaminação de produtos apícolas e à exposição de abelhas a compostos potencialmente tóxicos. No estado de São Paulo, onde apiários coexistem com culturas intensivas, compreender a relação entre uso do solo e ocorrência de resíduos no mel é essencial para subsidiar práticas mais seguras. Este trabalho teve como objetivo monitorar resíduos de pesticidas em mel e relacioná-los à configuração da paisagem no entorno dos apiários. Foram estabelecidas parcerias com quatro apicultores locais, seguidas de visitas técnicas para georreferenciamento das colmeias e coleta de amostras. As análises foram realizadas por LC-MS/MS e GC-MS no CENA/USP. O uso e cobertura do solo foram caracterizados a partir da coleção 8 do MapBiomas, considerando classes como agricultura anual, perene, pastagem, floresta e mosaicos de uso, extraídas em buffers definidos pelo raio de voo das abelhas Apis mellifera (até 3 km). Os resultados indicaram detecção de pesticidas em amostras provenientes de áreas com maior proporção de agricultura intensiva, enquanto apiários inseridos em paisagens mais heterogêneas ou com maior cobertura natural apresentaram menor frequência de resíduos. Esses achados reforçam o papel da paisagem na exposição das abelhas e destacam o potencial do monitoramento integrado como ferramenta de apoio à extensão rural."
+  },
+  {
+    "id": 10,
+    "titulo": "a Usando MapBiomas para entender a dinâmica da paisagem",
+    "nome": "Mario Barroso Ramos Neto",
+    "instituicao": "The Nature Conservancy",
+    "autores": "Mario Barroso Ramos Neto",
+    "inst_autores": "TNC",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Agricultura, Pastagem, MapBiomas Alerta",
+    "grupo": "ONG/Redes/GTs",
+    "aplicacao": "Pesquisa científica, Gestão e planejamento territorial, Monitoramento de cadeia produtiva",
+    "necessidade": "Não",
+    "tema": "Biodiversidade e Ecologia da Paisagem",
+    "descricao": "O MapBiomas oferece uma série temporal anual única para o estudo da dinâmica da paisagem em escala continental. Este trabalho apresenta duas abordagens complementares aplicadas à Coleção 10 para o Brasil (1985–2024). A primeira aplica a taxonomia DynamicPATCH (Zhang et al., 2025) para classificar patches de transição em oito tipos estruturais — desaparecimento, contração, divisão e perfuração inicial para perdas; aparecimento, expansão, fusão e preenchimento total para ganhos. A análise examina como a proporção dessas classes varia em função do intervalo temporal de análise e do período histórico, revelando mudanças estruturais na dinâmica de fragmentação associadas ao Código Florestal de 2012 e ao aumento da regeneração secundária. A segunda propõe o Landscape Line Intercept (LLI), uma métrica de conectividade de interface que utiliza o perímetro das células de uma grade regular como transecto sistemático sobre o raster binário de vegetação, capturando a dimensão configuracional da paisagem de forma complementar às métricas de área.\nJuntas, as duas abordagens caracterizam tanto os processos de mudança nas unidades espaciais quanto a permeabilidade das interfaces entre elas, oferecendo uma leitura integrada da fragmentação e da conectividade da paisagem brasileira ao longo de quatro décadas."
+  },
+  {
+    "id": 11,
+    "titulo": "HYBRAS- Base de dados de propriedades físico-hídricas em solos brasileiros: avanços, desafios e perspectivas de pesquisa",
+    "nome": "Marta Vasconcelos Ottoni",
+    "instituicao": "Serviço Geológico do Brasil",
+    "autores": "Marta Vasconcelos Ottoni\nmarta.ottoni@sgb.gov.br\nLuciana Rodrigues Souza \nluciana.souza@sgb.gov.br\nLara Mota Corinto \nlaramcorinto@hotmail.com\nSamara Martins Barbosa \nsamarambar2014@gmail.com\nLeandro Campos Pinto \nleandcampos@yahoo.com.br\nEduardo Medeiros Severo\neduardo-medeiros@outlook.com\nVinicius Oliveira Silva\nvosengambiental@gmail.com\nBruno Montoani Silva\nbrunom.silva@ufla.br\nJunior Cesar Avanzi\njunior.avanzi@ufla.br\nNilton Curi\nntcuri@gmail.com",
+    "inst_autores": "SGB/CPRM, UFLA",
+    "mapbiomas": "Solo",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "NÃO HÁ",
+    "tema": "Solos",
+    "descricao": "O Brasil é um país de dimensões continentais, com grande diversidade pedológica e ampla variabilidade de usos e cobertura da terra. Apesar dessa complexidade, a representação desse ambiente por meio de dados de propriedades físico-hídricas ainda é limitada. Nos últimos anos, iniciativas conduzidas pelo Serviço Geológico do Brasil têm buscado reduzir essa lacuna, com destaque para o desenvolvimento da base de dados de propriedades hidráulicas dos solos brasileiros, HYBRAS. Desde o lançamento de sua primeira versão, em parceria com a Universidade Federal de Lavras, avanços têm sido realizados na ampliação, padronização e integração dessas informações. A segunda versão da base, atualmente em fase de publicação, reúne mais de 8.500 amostras e subsidia estudos sobre o comportamento hidráulico dos solos tropicais. O presente trabalho apresenta experiências e desafios no desenvolvimento das duas primeiras versões e disponibiliza um repositório aberto de dados físico-hídricos do solo, inspirado em iniciativas de infraestrutura de dados ambientais, como o MapBiomas. São também apresentados resultados derivados do HYBRAS, bem como perspectivas para uma terceira versão com maior detalhamento de atributos morfológicos, mineralógicos, infiltração e condutividade hidráulica não saturada, contribuindo para modelagem hidrológica, climática, erosiva e planejamento territorial."
+  },
+  {
+    "id": 12,
+    "titulo": "ANÁLISE DE VULNERABILIDADE SOCIOAMBIENTAL AOS DESASTRES HIDROLÓGICOS NO MUNICÍPIO DE CARAPICUÍBA (SP)",
+    "nome": "Patrícia Nunes de Araújo",
+    "instituicao": "Universidade Estadual Paulista Júlio de Mesquita Filho",
+    "autores": "Patrícia Nunes de Araújo \nProf. Orientador: Paulo César Rocha",
+    "inst_autores": "UNESP",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Água, Solo, Urbano, Clima (Atmosfera e Risco Climático)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não",
+    "tema": "Desastres naturais e mudanças climáticas/Aplicações em Gestão e Políticas Públicas",
+    "descricao": "A urbanização acelerada e o déficit habitacional em Carapicuíba (SP) intensificaram a ocupação de áreas suscetíveis a inundações, elevando a exposição a desastres hidrológicos. O objetivo deste trabalho é desenvolver um Índice de Vulnerabilidade Socioambiental (IVSA) para identificar e espacializar criticamente os riscos nos setores censitários do município.\nA metodologia fundamenta-se no geoprocessamento avançado para a integração de indicadores socioeconômicos a uma robusta modelagem hidrológica da área urbana. Foram utilizados dados do MapBiomas (Coleções de Uso e Cobertura e de Inundações) para analisar a série histórica da dinâmica hídrica e a evolução da impermeabilização do solo. Essas variáveis espaciais, aliadas aos dados demográficos, foram processadas por meio da Análise de Componentes Principais (ACP) e técnicas de machine learning para sistematizar os determinantes da vulnerabilidade.\nOs resultados alcançados permitem a elaboração da Carta de Vulnerabilidade Socioambiental, produto técnico voltado ao subsídio de políticas de gestão de riscos e adaptação climática. O estudo demonstra que o geoprocessamento de séries temporais do MapBiomas é essencial para modelar a relação entre disparidades socioespaciais e a frequência de eventos hidrológicos extremos."
+  },
+  {
+    "id": 13,
+    "titulo": "O Uso do MapBiomas no Programa de Apoio a Vigilância Territorial da Terra Indígena Parakanã",
+    "nome": "Tito Abayomi de Souza Leitão",
+    "instituicao": "MRS Estudos Ambientais",
+    "autores": "Tito Abayomi de Souza Leitão, Daniel Nascimento Rodrigues e Pedro Paulo Rangel Balikian",
+    "inst_autores": "MRS Estudos Ambientais",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Solo, MapBiomas Alerta",
+    "grupo": "Setor Privado | Empresas - Indústria/Comércio/Consultoria/Serviços",
+    "aplicacao": "Pesquisa científica, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial",
+    "necessidade": "Não",
+    "tema": "Uso e cobertura da terra/Desmatamento",
+    "descricao": "Realizamos mensalmente monitoramento do território da TI Parakanã (Novo Repartimento-PA, onde utilizamos imagens de satélite Sentinel para avaliar mudanças de uso e cobertura da terra. Nos meses onde as nuvens impedem uma confirmação visual da área, detectamos mudanças a partir do sensor de radar, onde os dados do MapBiomas são fundamentais nessa análise para validar o uso da área e indicar alterações."
+  },
+  {
+    "id": 14,
+    "titulo": "SCM0003: Methodology for Carbon Removal in Private Conservation Areas",
+    "nome": "João Gabriel Chaib",
+    "instituicao": "Social Carbon",
+    "autores": "João Chaib, Flavio Ojidos, Marcelo Haddad, Pedro Lobão",
+    "inst_autores": "Social Carbon Foundation",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo",
+    "grupo": "Organismo Internacional  |  Multilateral",
+    "aplicacao": "Pesquisa científica, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Oportunidades de negócios e avaliação de riscos",
+    "necessidade": "Não",
+    "tema": "Carbono/ Uso e Cobertura da Terra/ Fogo",
+    "descricao": "Este trabalho apresenta a metodologia SOCIALCARBON SCM0003, do padrão Social Carbon de certificação de créditos de carbono para o mercado voluntário global, para quantificação de remoções de carbono associadas à conservação de vegetação nativa em áreas privadas no Brasil, incluindo Reservas Legais, APPs, RPPNs e excedentes de vegetação nativa. A metodologia adota uma abordagem baseada em remoções líquidas ex post, na qual os resultados são quantificados a partir dos incrementos anuais observados nos estoques de carbono da vegetação, evitando o uso de cenários hipotéticos de desmatamento evitado e ancorando a creditação em balanço de desempenho verificável.\nA elegibilidade espacial é definida por análise histórica de uso e cobertura da terra, utilizando séries temporais do MapBiomas para confirmar a persistência da vegetação nativa e identificar formações primárias e secundárias elegíveis. O monitoramento anual incorpora dados MapBiomas Desmatamento e MapBiomas Fogo para contabilização de distúrbios e suporte ao sistema de MRV. A adicionalidade é reforçada por meio de Dynamic Performance Benchmarking, que compara o desempenho do projeto com áreas de referência semelhantes derivadas do CAR.\nComo resultado, a metodologia oferece uma estrutura transparente, conservadora e auditável para geração de créditos de remoção baseados na conservação de vegetação nativa, ampliando o acesso ao financiamento climático para áreas privadas e fortalecendo a integridade ambiental dos projetos no contexto brasileiro."
+  },
+  {
+    "id": 15,
+    "titulo": "Evolução da ocupação do solo por cana de açúcar no NE do Estado de São Paulo: 1985-2020",
+    "nome": "Alexandre Toshiro Igari",
+    "instituicao": "Universidade de São Paulo - Escola de Artes, Ciências e Humanidades",
+    "autores": "Gerardo Kuntschik, Alexandre Toshiro Igari, Paulo Santos de Almeida",
+    "inst_autores": "Todos são docentes ma EACH-USP",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Agricultura, Pastagem, Solo, Degradação, Urbano",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação",
+    "necessidade": "Não",
+    "tema": "",
+    "descricao": "A motivação foi o trabalho produzido conjuntamente no âmbito da disciplina de graduação \"Gestão Ambiental\" na EACH-USP"
+  },
+  {
+    "id": 16,
+    "titulo": "Protected areas slow the rate of carbon loss in Brazilian mangroves, but do not halt long-term declines",
+    "nome": "Rosy Valeria da Rocha Lopes",
+    "instituicao": "Universidade Federal de Alagoas",
+    "autores": "Rosy Valéria da Rocha Lopes, Ana Claudia Mendes Malhado, Richard J. Ladle, Guilherme Ramos Demetrio",
+    "inst_autores": "Universidade Federal de Alagoas",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Solo, Degradação, Urbano, Recifes Costeiros, Clima (Atmosfera e Risco Climático)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não",
+    "tema": "Solo/Carbono",
+    "descricao": "O estudo foi motivado pela necessidade de avaliar, em escala nacional, a eficácia das Áreas Protegidas na manutenção dos estoques de carbono em manguezais brasileiros ao longo do tempo. O objetivo foi comparar a dinâmica temporal do carbono nos diferentes compartimentos (acima do solo, abaixo do solo e no solo) entre áreas protegidas e não protegidas.\nA metodologia integrou dados de campo, sensoriamento remoto e modelagem espacial. Foram delimitados manguezais ao longo da costa brasileira e selecionadas áreas comparáveis dentro e fora de unidades de conservação. A biomassa acima do solo (AGB) foi obtida a partir de dados do GEDI, enquanto a biomassa abaixo do solo (BGB) foi estimada com base em parcelas de campo calibradas por modelo Random Forest. Variáveis espectrais derivadas de imagens Landsat (NDVI, EVI, NIRv, NDMI, MNDWI e MSI) foram utilizadas como preditoras no Google Earth Engine. A análise temporal considerou três marcos: T–20, T–10 e período atual. O carbono orgânico do solo (SOC) foi obtido do MapBiomas Solo, com resolução espacial de 30 m, sendo extraído exclusivamente para pixels classificados como manguezal e integrado às estimativas de biomassa.\nOs resultados demonstram que as Áreas Protegidas atenuam as perdas de carbono ao longo do tempo, embora não impeçam completamente o declínio, sobretudo nos compartimentos abaixo do solo e no carbono do solo."
+  },
+  {
+    "id": 17,
+    "titulo": "Elaboração de Base de Dados de Espécies Vegetais de Ecossistemas de Áreas Alagadas na Amazônia Oriental, Brasil",
+    "nome": "Sebastião Ribeiro Xavier Júnior",
+    "instituicao": "Embrapa Amazônia Oriental",
+    "autores": "Sebastião Ribeiro Xavier Júnior",
+    "inst_autores": "Embrapa Amazônia Oriental",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Degradação",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Gestão e planejamento territorial",
+    "necessidade": "Não",
+    "tema": "Uso e Coberturar da Terra",
+    "descricao": "A proposta deste trabalho visa criar informações sobre a vegetação dos vários ambientes de florestas alagadas ou que sofrem influência da água ( várzea, igapó, mata ciliar e manguezais) na Amazônia Oriental, com intuito de fornecer informações importantes para a realização de restauração de áreas, bem como contribuir para medidas de conservação e uso sustentável dos recursos naturais e fomentar a Bioeconomia."
+  },
+  {
+    "id": 18,
+    "titulo": "Paisagens controladas e saúde planetária: impactos socioambientais da urbanização estendida",
+    "nome": "Lívia Zanelli",
+    "instituicao": "Instituto de Arquitetura e Urbanismo, Universidade de São Paulo",
+    "autores": "Lívia Zanelli",
+    "inst_autores": "IAU-USP",
+    "mapbiomas": "Solo, Urbano, Análises ambientais",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não.",
+    "tema": "Aplicações para o estudo e planejamento de áreas urbanas",
+    "descricao": "O trabalho investiga processos de urbanização estendida no interior paulista, marcados pela implantação de grandes loteamentos (até 16 mil lotes, a até 40 km do núcleo urbano) em áreas rurais, maiores que as próprias cidades às quais se vinculam (mais de oito vezes em área). Inseridos em municípios com 5 a 20 mil habitantes, esses empreendimentos tensionam a capacidade institucional local de monitorar e responder aos impactos socioambientais, configurando desafios relevantes no campo da saúde planetária.\nO objetivo consistiu em analisar como essas formas de urbanização, associadas à produção de paisagens artificiais altamente controladas, afetam sistemas socioecológicos e ampliam riscos ambientais e à saúde.\nA metodologia combina dados do MapBiomas: (i) Cobertura e Uso da Terra e Transições, para identificar mudanças recentes; (ii) Coleção Urbano, para delimitar a expansão dos assentamentos; (iii) Solo, com foco no carbono orgânico, para avaliar processos de degradação; e (iv) Clima (Atmosfera e Risco Climático), para analisar temperatura de superfície e exposição a riscos. A análise abrange seis municípios do interior paulista.\nOs resultados indicam aumento de solo exposto e impermeabilização, redução do carbono orgânico, elevação da temperatura de superfície, perda de vegetação nativa e inserção de espécies exóticas, evidenciando processos de degradação que impactam diretamente a saúde dos ecossistemas e das populações. Ao mesmo tempo, esses territórios apresentam potencial estratégico para a prestação de serviços ambientais, indicando a necessidade de políticas públicas que articulem regulação urbana, restauração ecológica e governança multiescalar."
+  },
+  {
+    "id": 19,
+    "titulo": "Fragmentação dos Campos naturais do Bioma Pampa",
+    "nome": "Macleidi Varnier",
+    "instituicao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
+    "autores": "Macleidi Varnier",
+    "inst_autores": "UFRGS",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não",
+    "tema": "Biodiversidade e Ecologia da Paisagem",
+    "descricao": "Utilizou-se dados de cobertura e uso da terra do MapBiomas para quantificar fragmentação dos campos nativos do Bioma Pampa. Métodos inovadores como o DynamicPATCH e a Análise de Componentes de Mudança foram aplicados. Os resultados indicam que os campos nativos do Pampa brasileiro encontram-se em processo de fragmentação, com redução do tamanho médio das manchas e aumento no número de fragmentos."
+  },
+  {
+    "id": 20,
+    "titulo": "Curso de Formação Continuada em Educação Ambiental com dados locais de meio ambiente",
+    "nome": "Rodrigo Machado Ribeiro",
+    "instituicao": "Cerrado Engenharia e Consultoria Ambiental",
+    "autores": "Rodrigo Machado Ribeiro, Antônio Geraldo Alves Ribeiro, Letícia Carvalho Valério",
+    "inst_autores": "Cerrado Engenharia e Consultoria Ambiental",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Agricultura, Pastagem, Solo, Urbano, MapBiomas Alerta",
+    "grupo": "Setor Privado | Empresas - Indústria/Comércio/Consultoria/Serviços",
+    "aplicacao": "Educação, Notícias/Subsídio ao debate público/Comunicação, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental, Oportunidades de negócios e avaliação de riscos",
+    "necessidade": "Não",
+    "tema": "Educação",
+    "descricao": "Em cidades menores, muitos docentes ainda têm pouco acesso ou familiaridade com plataformas de dados ambientais e com a possibilidade de fazer recortes locais confiáveis para uso pedagógico. Isso limita a abordagem da educação ambiental e reduz o potencial de conectar o conteúdo escolar à realidade do município. Este trabalho teve como objetivo capacitar professores do ensino fundamental da rede pública a identificar transformações socioambientais e indicadores locais, e a transformar esses dados em aulas, projetos interdisciplinares e atividades práticas, com apoio de ferramentas de inteligência artificial.\n\nA formação utilizou dados do MapBiomas, especialmente as coleções 1 a 10, e recortes da IDE Sisema/MG para Araxá, Perdizes, Pedrinópolis e Santa Juliana. Foram explorados dados sobre cobertura e uso do solo, expansão agrícola, áreas de agricultura intensiva, áreas com incêndios recorrentes, transformação do solo, evolução das outorgas e pressão sobre o uso da água, bacias e sub-bacias hidrográficas, rios e cursos d’água, espécies ameaçadas da flora e fauna, além de indicadores de qualidade da água e do ar. O curso teve duração de 20h e foi realizado de forma síncrona, presencial e assíncrona, com tutoriais, exercícios e acesso a uma plataforma digital. Ao todo, 78 professores participaram, com alta satisfação nas atividades presenciais, embora com baixa conclusão das etapas assíncronas."
+  },
+  {
+    "id": 21,
+    "titulo": "Empowering Local Governments: Evidence from Rural Land Tax decentralization0",
+    "nome": "Pedro Henrique Cavalcanti Rocha",
+    "instituicao": "Fundação Getúlio Vargas",
+    "autores": "Pedro Henrique Cavalcanti Rocha e Renata Motta Café",
+    "inst_autores": "FGV EPGE e Banco Inter-Americano de Desenvolvimento (BID)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Agricultura, Pastagem",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não",
+    "tema": "Uso e Cobertura da Terra/ Aplicações em gestão e política pública",
+    "descricao": "O trabalho analisa a descentralização da fiscalização do Imposto sobre a Propriedade Territorial Rural (ITR) para municípios, em um contexto de baixa efetividade histórica do tributo. Diferentemente de impostos puramente arrecadatórios, o ITR possui natureza extra-fiscal: seu desenho busca desencorajar a manutenção de latifúndios improdutivos e incentivar o uso eficiente da terra e a conservação ambiental. O objetivo é avaliar se o fortalecimento da fiscalização local reforça esses incentivos e altera o uso da terra.\n\nPara isso, nós utilizamos dados do MapBiomas, que classificam anualmente o uso e cobertura da terra em pixels de 30m entre 2003 e 2018. Cruzamos essas informações com os polígonos georreferenciados do SICAR para construir um painel de uso da terra ao nível da propriedade rural, permitindo observar a alocação de áreas entre agricultura, pastagem e vegetação nativa dentro de cada imóvel ao longo do tempo. Usamos esse painel utilizando um desenho de diferenças-em-diferenças.\n\nOs resultados mostram expansão da área agrícola e redução de pastagens, consistente com os incentivos do ITR. A partir dos dados do MapBiomas, encontramos aumento da cobertura florestal, mas sem efeitos sobre desmatamento ou queimadas, sugerindo atuação via preservação de áreas existentes."
+  },
+  {
+    "id": 22,
+    "titulo": "Dados do MapBiomas como Insumo para Regularização Ambiental e Análise Estratégica de Propriedades Rurais",
+    "nome": "Murilo Raphael Dias Cardoso",
+    "instituicao": "Academia de Inteligência Geográfica",
+    "autores": "Murilo Raphael Dias Cardoso",
+    "inst_autores": "Academia de Inteligência Geográfica (AcadGEO)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Agricultura, Pastagem, Degradação, MapBiomas Alerta, Monitor da Recuperação",
+    "grupo": "Setor Privado | Empresas - Indústria/Comércio/Consultoria/Serviços",
+    "aplicacao": "Educação, Notícias/Subsídio ao debate público/Comunicação, Gestão e planejamento territorial, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental, Oportunidades de negócios e avaliação de riscos",
+    "necessidade": "Necessário apenas estrutura para apresentação de power point",
+    "tema": "Aplicações no setor privado/ Uso e Cobertura da Terra/Agropecuária",
+    "descricao": "Com a união da expertise do uso de dados do Mapbiomas no setor público, com a criação do fluxo de monitoramento e fiscalização remota no Estado de Goiás liderada pelo autor, foi construída, agora no setor privado, uma solução integrada de dados voltada a regularização ambiental e análise de risco (due diligence) de propriedades rurais, tanto quanto a na questão do escoamento da produção quanto em relação ao acesso ao crédito rural. Nesse sentido, a apresentação do trabalho consiste em apresentar o fluxo criado, que passa diretamente pelos dados do mapbiomas, para auxiliar na regularização ambiental e, consequentemente, os resultados reais obtidos nesses processos."
+  },
+  {
+    "id": 23,
+    "titulo": "Evolução da ocupação do solo por cana de açúcar no NE do Estado de São Paulo: 1985-2020.",
+    "nome": "Paulo Santos de Almeida",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Gerardo Kuntschik, Alexandre T. Igari e Paulo Santos de Almeida",
+    "inst_autores": "Escola de Artes, Ciências e Humanidades da Universidade de São Paulo (EACH/USP)",
+    "mapbiomas": "Nunca usei os dados do MapBiomas ou fiz apenas consultas pontuais",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação",
+    "necessidade": "Não",
+    "tema": "Uso e Cobertura da Terra/Agropecuária",
+    "descricao": "Analise das mudanças na ocupação do solo na região nordeste do Estado de São Paulo, com ênfase na evolução da área destinada ao cultivo de cana-de-açúcar entre 1985 e 2020, considerando intervalos de cinco anos. Além de evidenciar a tendência de expansão da cobertura por cana, a pesquisa também discute as transições entre diferentes usos do solo, incorporando essas dinâmicas à interpretação dos resultados."
+  },
+  {
+    "id": 24,
+    "titulo": "Uso do Mapbiomas no ensino do planejamento e na elaboração de políticas públicas",
+    "nome": "André Dal'Bó da Costa",
+    "instituicao": "Faculdade de Arquitetura e Urbanismo da Universidade de São Paulo (FAUUSP) / Grupo Risco Arquitetura Urbana - Arquitetura do Território",
+    "autores": "André Dal'Bó da Costa",
+    "inst_autores": "FAUUSP e RISCO",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Agricultura, Pastagem, Solo, Degradação, Urbano, Clima (Atmosfera e Risco Climático), MapBiomas Alerta, Monitor da Recuperação, Monitor da Mineração",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação, Gestão e planejamento territorial, Políticas Públicas",
+    "necessidade": "Apenas projeção de imagem simples",
+    "tema": "Educação/ Políticas Publicas",
+    "descricao": "Apresentação baseada na experiência docente nas disciplinas da FAUUSP e na elaboração de planos e políticas públicas através da Risco Arquitetura Urbana."
+  },
+  {
+    "id": 25,
+    "titulo": "ALTERAÇÕES DO USO E COBERTURA DA TERRA E SEUS EFEITOS SOBRE O PADRÃO DE ATIVIDADES DE MAMÍFEROS",
+    "nome": "Sofia Marcela Morro Pozo",
+    "instituicao": "Escola Superior de Agricultura Luiz de Queiroz da Universidade de São Paulo - USP e Centro de Energia Nuclear da Agricultura (CENA)",
+    "autores": "Sofia M.M. Pozo, Adriano G. Chiarello, Deoclecio J. Amorim",
+    "inst_autores": "Escola Superior de Agricultura Luiz de Queiroz da Universidade de São Paulo - USP, USP Campus de Ribeirão Preto, Centro de Energia Nuclear da Agricultura (CENA)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Agricultura",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "impactos para a fauna silvestre",
+    "necessidade": "Não",
+    "tema": "Biodiversidade e Ecologia da Paisagem",
+    "descricao": "A intensificação do uso da terra no Cerrado brasileiro tem promovido a fragmentação de habitats e alterações nas condições ambientais, podendo afetar o comportamento de mamíferos de médio e grande porte. Nesse contexto, este trabalho foi motivado pela necessidade de compreender como a composição e a configuração da paisagem influenciam os padrões de atividade dessas espécies em ambientes antropizados.\n\nO objetivo foi avaliar a relação entre variáveis de uso e cobertura da terra e os padrões de atividade diária da fauna. O estudo utilizou dados de armadilhas fotográficas distribuídas em 55 paisagens no estado de São Paulo, analisadas em múltiplas escalas espaciais (buffers de 200 a 3000 ha). A caracterização da paisagem foi baseada nos dados do MapBiomas, utilizando as coleções 9.0 e 10.0, com resolução espacial de 30 m. As classes originais foram reclassificadas em categorias ecológicas, como vegetação nativa (agrupando formações florestais e savânicas), agricultura, pastagem, silvicultura, áreas não vegetadas e corpos d’água.\n\nOs dados de atividade foram analisados por meio de estatística circular, com estimativas de densidade kernel ao longo de 24 horas e cálculo do horário médio de atividade das espécies. Foram também extraídas métricas de composição (PLAND) e configuração da paisagem para cada unidade amostral."
+  },
+  {
+    "id": 26,
+    "titulo": "RELAÇÃO DOS FOCOS DE CALOR COM O USO DA TERRA/COBERTURA VEGETAL, ESTRUTURA FUNDIÁRIA E CONDICIONANTE CLIMÁTICA NO BIOMA PANTANAL (2010-2020)",
+    "nome": "Pedro Henrique Arruda Alves",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Pedro H. A. Alves, Fernando S. Kawakubo",
+    "inst_autores": "Universidade de São Paulo, Fundação de Amparo à Pesquisa do Estado de São Paulo",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Solo, Clima (Atmosfera e Risco Climático), MapBiomas Alerta",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação",
+    "necessidade": "Não",
+    "tema": "Fogo",
+    "descricao": "Este trabalho investiga a dinâmica das queimadas no Pantanal, analisando a correlação entre variáveis climáticas, vigor vegetativo e estrutura fundiária. A pesquisa é motivada pela necessidade de entender os fatores que impulsionam a espacialização do fogo no bioma.\n\nA metodologia aplicou o software GeoClima para refinar dados de precipitação do produto CHIRPS com registros do INMET, mitigando vieses dos sensores remotos. Para o monitoramento da biomassa, foram processadas séries temporais de NDVI (MODIS) via Google Earth Engine. O estudo utiliza dados de Uso e Cobertura da Terra e de Fogo do MapBiomas para cruzar as zonas de fragilidade ambiental com a pressão antrópica.\n\nOs resultados parciais indicam que a região oeste do Pantanal concentra a maior densidade de focos de calor, coincidindo com áreas de menor precipitação e maior instabilidade de biomassa. Embora em andamento, o projeto mostra bem a integração e uso de dados do MapBiomas para projetos ciêntificos."
+  },
+  {
+    "id": 27,
+    "titulo": "APLICABILIDADE DE MODELO DE SIMULAÇÃO HIDROLÓGICA NA ESTIMATIVA DA EROSÃO EM ÁREA COSTEIRA TROPICAL ÚMIDA",
+    "nome": "Rogério Vieira Gomes",
+    "instituicao": "Universidade de Coimbra",
+    "autores": "Rogério Vieira Gomes",
+    "inst_autores": "Universidade de Coimbra",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Solo, Degradação",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação",
+    "necessidade": "Não há necessidade específica",
+    "tema": "Solo/Risco Climático/Uso e Cobertura da Terra",
+    "descricao": "No contexto do agravamento da Tripla Crise Planetária, a intensificação de eventos geo-hidrológicos extremos e a redução da cobertura florestal tropical têm contribuído para o aumento da vulnerabilidade dos solos à erosão, especialmente em áreas costeiras do Sul Global. Nesse cenário, modelos computacionais de simulação hidrológica assumem papel central no planejamento territorial e na gestão ambiental, pois permitem estimar perdas de solo e apoiar estratégias de mitigação. Assim, este estudo teve como objetivo avaliar a aplicabilidade da Equação Universal de Perda de Solos (EUPS) como ferramenta de simulação e controle da erosão em ambientes costeiros, enfatizando a necessidade de testes contínuos e do aperfeiçoamento desses modelos para diferentes contextos socioambientais.\nA área de estudo localiza-se na Serra do Mar, no estado de São Paulo, abrangendo setores da zona costeira associados à Mata Atlântica e à vegetação de restinga. Trata-se de um sistema geomorfológico marcado por fortes declividades nas encostas e por depósitos sedimentares quaternários nas planícies, onde a dinâmica hídrica, a elevada pluviosidade e as intervenções antrópicas favorecem processos erosivos significativos.\nMetodologicamente, foram integrados dados de precipitação, relevo, solos, uso e cobertura da terra, proveniente do MapBiomas, em ambiente de Sistemas de Informação Geográfica (SIG), permitindo a parametrização espacial da EUPS e a elaboração de cenários de estimativa de perda de solo. O modelo foi aplicado como instrumento de simulação hidrológica, possibilitando a análise de sua eficiência em diferentes coberturas vegetais e condições morfopedológicas coexistentes no contexto de uma bacia hidrográfica costeira.\nOs resultados evidenciaram que as maiores estimativas de perda de solo concentram-se na planície costeira onde se desenvolve a vegetação de restinga, na qual a menor coesão dos sedimentos e as alterações no uso do solo ampliam a suscetibilidade à erosão. A aplicação do modelo demonstrou utilidade na identificação de áreas prioritárias para conservação, ao mesmo tempo em que reforça a importância de testes contínuos, calibração e aperfeiçoamento de modelos hidrológicos em ambientes costeiros, de modo a aumentar sua robustez preditiva e apoiar práticas eficazes de gestão ambiental."
+  },
+  {
+    "id": 28,
+    "titulo": "Playtaforma do MP-BA para Compensação Ambiental por Desmates Ilegais a partir do Mapbiomas Alerta",
+    "nome": "Carolina Marques Guilen Lima",
+    "instituicao": "Jacarandá Soluções Ambientais Ltda",
+    "autores": "Araujo, R. G, Guilen, C.M.L., Ferraz, L., Humberto, F., Lima, D.",
+    "inst_autores": "Ministério Público do Estado da Bahia, Jacarandá Soluções Ambientais Ltda",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Agricultura, Pastagem, Degradação, MapBiomas Alerta, Monitor da Mineração",
+    "grupo": "Setor Privado | Empresas - Indústria/Comércio/Consultoria/Serviços",
+    "aplicacao": "Pesquisa científica, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial",
+    "necessidade": "não",
+    "tema": "MapBiomas Alerta/Desmatamento",
+    "descricao": "O Ministério Público Estadual da Bahia já utiliza dados provenientes do Mapbiomas Alerta em uma plataforma interna de sistema de informações geográficas. Essa plataforma foi melhorada para possibilitar análise e valoração de processos judicilizados relacionados a desmates ilegais, subsidiando ainda a proposição de áreas de compensação. Esse sistema baseia-se nos alertas do Mapbiomas triados / judicializados, permite desenho e uploads de áreas propostas para compensação e gera relatórios analíticos a partir de geodados, inclusive de outros módulos do Mapbiomas, para valorar a importância ambiental de cada território quanto às dimensões Água, Biodiversidade e Clima. Essa plataforma está sendo aplicada para a região oeste do estado, que faz parte do MATOPIBA e que sofre altas taxas anuais de desmatamento. A iniciativa do MP baiano e serve como modelo para outros MPs e instituições de fiscalização ambiental tornarem suas análises mais ágeis e equitativas."
+  },
+  {
+    "id": 29,
+    "titulo": "RECORRÊNCIA E SEVERIDADE DO FOGO NO PANTANAL (2020–2026):  Uso do MapBiomas Fogo e Índices NBR para Apoiar o Manejo Integrado",
+    "nome": "Stefania Cristino de Oliveira",
+    "instituicao": "Instituto Socioambiental da Bacia Hidrográfica do Alto Paraguai SOS Pantanal",
+    "autores": "Stefania Cristino de Oliveira; \nDaniella Pereira Fagundes de França;\nAnelise Coelho Mendonça ;\nVictória Cláudia Ribeiro;\nGustavo Costa do Carmo;\nAngélica Guerra;\nLígia dos Anjos Miguel;\nGustavo de Carvalho Figueirôa.",
+    "inst_autores": "Instituto Socioambiental da Bacia Hidrográfica do Alto Paraguai – SOS Pantanal",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Agricultura, Pastagem, Solo, Degradação, Clima (Atmosfera e Risco Climático), MapBiomas Alerta, Monitor da Recuperação, Monitor da Mineração",
+    "grupo": "ONG/Redes/GTs",
+    "aplicacao": "Pesquisa científica, Educação, Notícias/Subsídio ao debate público/Comunicação, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial, Políticas Públicas, Ações judiciais e afins, Monitoramento de cadeia produtiva",
+    "necessidade": "Não é necessário",
+    "tema": "Fogo",
+    "descricao": "O Pantanal registrou eventos de fogo de proporções históricas entre 2020 e 2024, com destaque para 2020, quando mais de 2,5 milhões de hectares foram queimados. Este trabalho integra dados da Coleção MapBiomas Fogo com análises espectrais em Google Earth Engine para avaliar padrões espaço-temporais de ocorrência, recorrência e severidade do fogo no Pantanal, com aplicação direta ao Manejo Integrado do Fogo (MIF). Para a avaliação da severidade, foram calculados índices NBR, dNBR e RBR a partir de imagens Landsat (Collection 2) em janelas pré e pós-queimada, com as cicatrizes do MapBiomas Fogo como máscara de referência. Para anos sem coleção MapBiomas Fogo anual consolidada (2025–2026), as áreas queimadas serão obtidas do Monitor Mensal do Fogo do MapBiomas (resolução 10 m, imagens Sentinel-2), com cálculo dos índices espectrais a partir das mesmas imagens, assegurando consistência metodológica e permitindo atualização operacional da análise. Os resultados preliminares indicam que as queimadas de maior severidade se concentram espacialmente em áreas com histórico documentado de recorrência, evidenciando que a vulnerabilidade ao fogo intenso não é episódica, mas territorialmente condicionada, o que permite direcionar ações preventivas a locais específicos. Esses produtos estão sendo desenvolvidos pelo Instituto SOS Pantanal como subsídio a Planos de Prevenção e Combate a Incêndios Florestais e Planos de MIF em áreas prioritárias no Pantanal, , demonstrando o potencial dos dados abertos do MapBiomas para alimentar instrumentos concretos de gestão do fogo."
+  },
+  {
+    "id": 30,
+    "titulo": "Curso de Formação continuada para professores do ensino fundamental utilizando dados do MapBiomas",
+    "nome": "Letícia Carvalho Valério",
+    "instituicao": "Cerrado Engenharia e Consultoria Ambiental",
+    "autores": "Rodrigo Machado Ribeiro e Letícia Carvalho Valério",
+    "inst_autores": "Cerrado Engenharia e Consultoria Ambiental",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Agricultura, Pastagem",
+    "grupo": "Setor Privado | Empresas - Indústria/Comércio/Consultoria/Serviços",
+    "aplicacao": "Educação, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental, Oportunidades de negócios e avaliação de riscos",
+    "necessidade": "Não",
+    "tema": "Educação",
+    "descricao": "Em cidades menores, muitos docentes ainda têm pouco acesso ou familiaridade com plataformas de dados ambientais e com a possibilidade de fazer recortes locais confiáveis para uso pedagógico. Isso limita a abordagem da educação ambiental e reduz o potencial de conectar o conteúdo escolar à realidade do município. Este trabalho teve como objetivo capacitar professores da rede pública a identificar transformações socioambientais locais e a transformar esses dados em aulas, projetos interdisciplinares e atividades práticas, com apoio de ferramentas de inteligência artificial.A formação utilizou dados do MapBiomas, especialmente as coleções 1 a 10, e recortes da IDE Sisema/MG para Araxá, Perdizes, Pedrinópolis e Santa Juliana. Foram explorados dados sobre cobertura e uso do solo, expansão agrícola, áreas de agricultura intensiva, áreas com incêndios recorrentes, transformação do solo, evolução das outorgas e pressão sobre o uso da água, bacias e sub-bacias hidrográficas, rios e cursos d’água, espécies ameaçadas da flora e fauna, além de indicadores de qualidade da água e do ar. O curso foi realizado de forma síncrona, presencial e assíncrona, com tutoriais, exercícios e acesso a uma plataforma digital. Ao todo, 78 professores participaram, com alta satisfação nas atividades presenciais, embora com baixa conclusão das etapas assíncronas."
+  },
+  {
+    "id": 31,
+    "titulo": "Uso do MapBiomas Alerta na Operação “Caatinga Resiste” em Pernambuco",
+    "nome": "José Luís Said Cometti",
+    "instituicao": "Agência Estadual de Meio Ambiente",
+    "autores": "José Luís Said Cometti\nMaviael Torchia Couto Vitor\nCharlton Hendrickson Pereira do Nascimento\nCosme de Castro Junior\nFrancisco Henrique Moura Alves Bazan\nIsmael Araújo Cassimiro\nJoão Maurício Gusmão\nJosé Luís Said Cometti\nJosé Roberto da Silva\nNarciso de Melo Lins Filho\nOrieudo Nunes Moura\n Rodrigo Ferraz Jardim Marques\nSaulo Dantas de França\nThiago Barbosa da Costa Lima\nWeidson Silveira de Lima\nYuri Rommel Vieira Araújo",
+    "inst_autores": "Agência Estadual de Meio Ambiente",
+    "mapbiomas": "Desmatamento/Vegetação Secundária, MapBiomas Alerta",
+    "grupo": "Governo Estadual e DF",
+    "aplicacao": "Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Políticas Públicas",
+    "necessidade": "Datashow",
+    "tema": "MapBiomas Alerta/Desmatamento",
+    "descricao": "O trabalho apresenta a aplicação prática dos alertas de desmatamento da plataforma MapBiomas Alerta na Operação “Caatinga Resiste”, realizada em 2026 em Pernambuco, sob coordenação do Ministério Público e execução da CPRH. A metodologia integrou análise espacial em SIG, cruzamento com bases como CAR e Unidades de Conservação, e validação em campo com uso de drones, permitindo a priorização de áreas críticas e maior eficiência no planejamento das fiscalizações.\n\nA operação utilizou 124 alertas, cobrindo 2.498 hectares em 24 municípios, resultando no embargo de 1.981,86 hectares e aplicação de mais de R$ 2 milhões em multas, além de apreensões de equipamentos e fauna silvestre. Os resultados evidenciam padrões distintos de desmatamento na Caatinga pernambucana, associados a diferentes vetores, como expansão agropecuária, agricultura irrigada e usos locais fragmentados.\n\nA integração entre dados de sensoriamento remoto e ações de campo aumentou a precisão das autuações, reduziu custos operacionais e fortaleceu a governança ambiental. O estudo demonstra que o uso estratégico do MapBiomas Alerta potencializa o combate ao desmatamento ilegal, contribuindo para a redução recente das taxas no estado e consolidando uma abordagem replicável para outros contextos do bioma Caatinga."
+  },
+  {
+    "id": 32,
+    "titulo": "Integração de dados do MapBiomas e alertas do Brasil Mais para o monitoramento de garimpo ilegal e infraestrutura associada em Unidades de Conservação na Amazônia",
+    "nome": "Carleane Gomes de Araujo",
+    "instituicao": "Coordenação Territorial  de Santarém  - CT SANTARÉM",
+    "autores": "Carleane Gomes de Araujo, Bruno Matos",
+    "inst_autores": "Instituto Chico Mendes de Conservação da Biodiversidade (ICMBio) – Coordenação Territorial de Santarém",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Monitor da Mineração",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental",
+    "necessidade": "Nao",
+    "tema": "Mineração/Desmatamento",
+    "descricao": "Este trabalho tem como objetivo integrar dados de uso e cobertura do solo do MapBiomas com alertas de monitoramento do Programa Brasil Mais para analisar a ocorrência e dinâmica de atividades ilegais associadas ao garimpo em Unidades de Conservação sob gestão da Coordenação Territorial de Santarém (ICMBio), na Amazônia brasileira.A metodologia consiste no cruzamento espacial de dados de áreas classificadas como garimpo e infraestrutura associada, como pistas de pouso, com alertas recentes de desmatamento e mineração. A partir dessa integração, são realizadas análises espaciais e temporais para identificar padrões de ocorrência, intensidade e expansão dessas atividades.Os resultados incluem a identificação de áreas críticas com maior pressão antrópica, evidenciando a relação entre infraestrutura logística e a intensificação de atividades ilegais. O estudo busca contribuir para o aprimoramento das estratégias de monitoramento e fiscalização em Unidades de Conservação, demonstrando o potencial do uso integrado de dados abertos para a gestão territorial e proteção ambiental."
+  },
+  {
+    "id": 33,
+    "titulo": "Combining landscape connectivity, habitat amount, and matrix quality to estimate severely fragmented populations",
+    "nome": "André Luis Regolin",
+    "instituicao": "Universidade Federal de Santa Catarina",
+    "autores": "Carlos Eduardo Guidorizzi, André Luis Regolin e Daniel Brito",
+    "inst_autores": "Centro Nacional de Pesquisa e Conservação de Répteis e Anfíbios (RAN/ICMBio);\nDepartamento de Ecologia e Zoologia, Universidade Federal de Santa Catarina (UFSC);\nDepartamento de Ecologia, Universidade Federal de Goiás (UFG)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Políticas Públicas",
+    "necessidade": "Gostaria de fazer uma apresentação oral. Posso realizá-la em 10 minutos, assim como no ano passado.",
+    "tema": "Biodiversidade e Ecologia da Paisagem",
+    "descricao": "The IUCN categories and criteria method is widely used to identify threatened species, with criterion B (geographic distribution) often applied to species lacking population data. A key sub-criterion involves the concept of a severely fragmented population, which considers landscape structure alongside population estimates. However, its application to species with limited data is often subjective, potentially leading to categorization errors. Developing new methods to assess severely fragmented populations is therefore needed, particularly in regions where population information is scarce. This study proposes a simple method to infer whether species without population data have severely fragmented populations, based on landscape connectivity, habitat quantity, and matrix quality. We applied this method to 190 amphibian species with restricted distributions in the Atlantic Forest, a highly endemic and fragmented biome. The landscape was defined by the Extent of Occurrence (EOO), and functional patches were delineated using five functional distances. Among the species analyzed, 92 showed severely fragmented populations, most occurring in landscapes below the extinction threshold. These findings suggest that current assessments may underestimate fragmentation, potentially excluding threatened species from red lists and affecting conservation priorities."
+  },
+  {
+    "id": 34,
+    "titulo": "Dinâmica Espaço-Temporal das mudanças no uso da terra na Bacia Hidrográfica do Rio Dourados:uma abordagem utilizando dados do MapBiomas",
+    "nome": "Stefany Alexandra Peña Ramos",
+    "instituicao": "Universidade federal da grande dourados",
+    "autores": "Stefany Alexandra Peña Ramos, Anamari Viegas Motomiya, Debora Pantojo de Souza.",
+    "inst_autores": "Universidade federal da grande dourados",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não, apenas os equipamentos básicos (projetor e sonorização).",
+    "tema": "Uso e Cobertura/ Agropecuária",
+    "descricao": "A Bacia Hidrográfica do Rio Dourados (MS) sofre intensa pressão pela expansão da fronteira agropecuária, o que impacta a conservação do solo e a regulação hídrica. A falta de um monitoramento contínuo das transições de uso da terra dificulta estratégias de manejo sustentável frente às mudanças climáticas e ao escoamento superficial. O objetivo deste trabalho foi analisar a dinâmica espaço-temporal do uso e cobertura da terra na bacia entre os anos de 2000 e 2024, identificando as principais trajetórias de conversão da paisagem. Utilizou-se a série histórica da Coleção 9 do MapBiomas, com processamento realizado no Google Earth Engine para extração de dados e no QGIS para análise espacial. A metodologia incluiu o cálculo de áreas e a geração de uma matriz de transição para quantificar a conversão entre classes de vegetação nativa, pastagem e agricultura. Os dados indicam uma consolidação da agricultura intensiva, com substituição significativa de pastagens e fragmentos de vegetação nativa. A análise revelou que a dinâmica de ocupação avançou sobre áreas de vulnerabilidade física, reforçando a necessidade de práticas de conservação. O estudo demonstra que os dados do MapBiomas são ferramentas essenciais para o planejamento ambiental e a gestão hídrica regional."
+  },
+  {
+    "id": 35,
+    "titulo": "Análise Espaço-Temporal de Qualidade do Habitat: Modelando Hotspots para gestão ambiental",
+    "nome": "Janaína Aparecida Batista Aguiar",
+    "instituicao": "Universidade Federal de Minas Gerais e Instituto Estadual de Florestas",
+    "autores": "Janaína A.B. Aguiar, Camila Palhares Teixeira, Vinícius Goulart e Vagner Braga Nunes Coelho",
+    "inst_autores": "UFMG e UEMG",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Políticas Públicas",
+    "necessidade": "Não se aplica",
+    "tema": "Biodiversidade e Ecologia da Paisagem",
+    "descricao": "As mudanças no uso e cobertura da terra (sigla em inglês, LULC) devido as atividades antrópicas têm reduzido a qualidade do habitat e comprometido serviços ecossistêmicos, afetando sistemas terrestres e aquáticos. Para compensar as perdas, busca-se conhecer o território e assim ferramentas de modelagem espacial, como o pacote Integrated Valuation of Ecosystem Services and Tradeoffs (InVEST), que permitem analisar o habitat e identificar as mudanças no cenário ao longo do tempo. Aplicou-se o modelo de Qualidade do Habitat do InVEST para estimar condições de habitat por classe de LULC. Valores de ameaça e sensibilidade foram atribuídos a cada LULC para identificar se determinado uso configura habitat de qualidade ou não e como estruturas antrópicas, como ferrovias, influenciam a biodiversidade. O modelo gerou mapas contínuos (0–1). Para comparabilidade temporal (2019–2024), utilizou-se álgebra de mapas e métricas de autocorrelação espacial: Indice Moran Global, Indice Moran Local e Getis-Ord Gi*, visando identificar clusters e hotspots. Como resultado observou-se uma tendência de redução da classe “muito alta” de qualidade do habitat, com perda aproximada de 4,7 mil km² de áreas vegetadas, indicando degradação progressiva. Os hotspots de qualidade do habitat mostraram-se eficazes para subsidiar estratégias de compensação ambiental, ao incorporar dimensão ecológica além da equivalência em área. Essa abordagem reforça a importância de enquadramentos espaciais para conservação e manutenção de serviços ecossistêmicos e ganho líquido de biodiversidade."
+  },
+  {
+    "id": 36,
+    "titulo": "Seleção de Áreas Estáveis para Composição de Ativos Ambientais em Unidades de Conservação na Amazônia",
+    "nome": "João Gabriel Ribeiro Giovanelli",
+    "instituicao": "Seleção Natural - Inovação em Projetos Ambientais",
+    "autores": "João G.R. Giovanelli, Rodrigo A. Nobre, Camila Cantagallo, Andrezza B. Nobre, Julia L. Krahenbuhl, Guilherme Dias",
+    "inst_autores": "Seleção Natural: João G.R. Giovanelli, Rodrigo A. Nobre, Camila Cantagallo, Andrezza B. Nobre / Bioveritas: Julia L. Krahenbuhl, Guilherme Dias",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Degradação, Recifes Costeiros, MapBiomas Alerta",
+    "grupo": "Setor Privado | Empresas - Indústria/Comércio/Consultoria/Serviços",
+    "aplicacao": "Pesquisa científica, Gestão e planejamento territorial, Políticas Públicas, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental",
+    "necessidade": "Nenhuma.",
+    "tema": "Biodiversidade e Ecologia da Paisagem",
+    "descricao": "A criação de ativos ambientais exige critérios rigorosos de elegibilidade para refletir a real provisão de serviços ecossistêmicos de suporte. Neste projeto, as áreas naturais estáveis foram estabelecidas como um atributo técnico estruturante para a emissão de créditos de biodiversidade em Unidades de Conservação (UCs) de Proteção Integral estaduais dos nove estados brasileiros que compõem a Amazônia Legal.  Utilizando a Coleção 10 do produto Áreas Estáveis do MapBiomas, foram identificados remanescentes naturais que mantiveram sua cobertura vegetal sem alteração desde 1985. Essa estabilidade histórica foi utilizada como o principal indicador de integridade ecológica e maturidade sucessional (clímax), conferindo segurança técnica e jurídica ao lastro do crédito.  A aplicação desse critério, integrada a outros indicadores de gestão, conectividade e prioridade de conservação, permitiu mapear uma superfície elegível inicial de 8,9 milhões de hectares distribuídos em 27 UCs das categorias de interesse. O foco na estabilidade do MapBiomas assegura que a remuneração em modalidade de Pagamento por Serviços Ambientais (PSA) seja direcionada a áreas de alta resiliência, viabilizando um modelo de transação robusto e dinâmico para a conservação da biodiversidade amazônica."
+  },
+  {
+    "id": 37,
+    "titulo": "Análise Espaço-Temporal de Qualidade do Habitat: Modelando Hotspots para gestão ambiental",
+    "nome": "Camila Palhares Teixeira",
+    "instituicao": "Universidade do Estado de Minas Gerais",
+    "autores": "Camila Palhares Teixeira\nJanaína Aparecida Batista Aguiar\nVinicius Goulart \nVagner Braga Nunes Coelho",
+    "inst_autores": "UEMG, IEF e UFMG",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial, Políticas Públicas, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental",
+    "necessidade": "Não",
+    "tema": "Uso e cobertura; Biodiversidade e Ecologia da Paisagem",
+    "descricao": "As mudanças no uso e cobertura da terra (sigla em inglês, LULC) devido as atividades antrópicas têm reduzido a qualidade do habitat e comprometido serviços ecossistêmicos, afetando sistemas terrestres e aquáticos. Para compensar as perdas, busca-se conhecer o território e assim ferramentas de modelagem espacial, como o pacote Integrated Valuation of Ecosystem Services and Tradeoffs (InVEST), que permitem analisar o habitat e identificar as mudanças no cenário ao longo do tempo. Aplicou-se o modelo de Qualidade do Habitat do InVEST para estimar condições de habitat por classe de LULC. Valores de ameaça e sensibilidade foram atribuídos a cada LULC para identificar se determinado uso configura habitat de qualidade ou não e como estruturas antrópicas, como ferrovias, influenciam a biodiversidade. O modelo gerou mapas contínuos (0–1). Para comparabilidade temporal (2019–2024), utilizou-se álgebra de mapas e métricas de autocorrelação espacial: Indice Moran Global, Indice Moran Local e Getis-Ord Gi*, visando identificar clusters e hotspots. Como resultado observou-se uma tendência de redução da classe “muito alta” de qualidade do habitat, com perda aproximada de 4,7 mil km² de áreas vegetadas, indicando degradação progressiva. Os hotspots de qualidade do habitat mostraram-se eficazes para subsidiar estratégias de compensação ambiental, ao incorporar dimensão ecológica além da equivalência em área. Essa abordagem reforça a importância de enquadramentos espaciais para conservação e manutenção de serviços ecossistêmicos e ganho líquido de biodiversidade."
+  },
+  {
+    "id": 38,
+    "titulo": "Unidades de Conservação de Uso Sustentável e Desmatamento: Efeitos Locais e Transbordamentos",
+    "nome": "Beatrice Fontenelle-Weber",
+    "instituicao": "Insper",
+    "autores": "Beatrice F-Weber",
+    "inst_autores": "Insper",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não",
+    "tema": "Desmatamento; Unidades de Conservação",
+    "descricao": "Unidades de Conservação de Uso Sustentável (UCUS) são instrumentos centrais da política de conservação na Amazônia, mas a evidência sobre seus efeitos no desmatamento e os transbordamentos para áreas vizinhas permanece pouco clara. Este trabalho estima os efeitos causais da criação de UCUS sobre o desmatamento dentro de seus limites e em áreas adjacentes, avaliando o efeito diferencial entre arranjos de propriedade — UCs de Proteção Integral, terras privadas e florestas públicas não destinadas (FPND). Implementamos um event-study espacial que explora a criação escalonada das UCUS entre 1981 e 2020, comparando o desmatamento no interior de cada unidade com o de áreas circundantes, antes e depois de seu estabelecimento. Utilizamos dados anuais de desmatamento do MapBiomas, combinados às bases espaciais do SIGEF-Incra e do CNUC. O trabalho oferece duas contribuições. Primeiro, uma contribuição metodológica: conduzimos de forma inédita uma análise granular em nível celular, adotando como unidade de tratamento células de 25 km² que cobrem toda a Amazônia Legal. Segundo, mostramos que arranjos institucionais importam: unidades de origem comunitária (RESEX e RDS) associam-se a aumento do desmatamento dentro de suas fronteiras e, sobretudo, a transbordamentos para FPND adjacentes — padrão consistente com um mecanismo de lavagem de madeira."
+  },
+  {
+    "id": 39,
+    "titulo": "Monitoramento e Resiliência: O Uso de Séries Temporais do MapBiomas na Gestão da Vulnerabilidade Ecológica da Baixada Maranhense",
+    "nome": "Marlla Maria Barbosa Arouche",
+    "instituicao": "Secretaria de Estado de Meio Ambiente e Recursos Naturais do Maranhão e Universidade Federal de Minas Gerais",
+    "autores": "Marlla Maria Barbosa Arouche,  Catherine Rios Santos, Eduardo Bezerra de Almeida Jr.  e Danilo Mesquita Neves.",
+    "inst_autores": "UFMG, SEMA-MA e UFMA",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Agricultura, Pastagem, Degradação, Urbano",
+    "grupo": "Governo Estadual e DF",
+    "aplicacao": "Pesquisa científica, Gestão e planejamento territorial, Políticas Públicas",
+    "necessidade": "Nao",
+    "tema": "Modelagem ambiental; Uso e Cobertura da Terra",
+    "descricao": "​A Baixada Maranhense, ecossistema úmido ecotonal de extrema importância biológica, enfrenta crescentes pressões climáticas e antrópicas. Este trabalho objetivou avaliar a vulnerabilidade ecológica da região e o risco de colapso ambiental para subsidiar estratégias de economia verde. Utilizando a série histórica de 24 anos dos dados de cobertura e uso da terra do MapBiomas, a análise integrou quatro dimensões: exposição climática, pressão antrópica, sensibilidade biológica e resiliência. Através de modelagem estatística com modelos LOESS, foi possível identificar pontos de inflexão (tipping points) e zonas críticas onde a capacidade de regeneração do ecossistema está comprometida. Os resultados revelam padrões de fragmentação e mudanças na dinâmica hídrica que impactam a biodiversidade local. Esta abordagem demonstra como o monitoramento territorial de longo prazo é essencial para a governança ambiental, permitindo que a gestão pública antecipe riscos e direcione ações de restauração e conservação de forma mais assertiva, promovendo a literacia botânica e o desenvolvimento sustentável no estado do Maranhão."
+  },
+  {
+    "id": 40,
+    "titulo": "Influência da cobertura da superfície nas variáveis climáticas de São Paulo e Rio Grande do Norte (1990–2024)",
+    "nome": "Camila Fernanda Aparecida Silva",
+    "instituicao": "Instituto de Astronomia, Geofísica e Ciências Atmosféricas da Universidade de São Paulo",
+    "autores": "Camila Fernanda Aparecida Silva e Márcia Akemi Yamasoe",
+    "inst_autores": "Instituto de Astronomia, Geofísica e Ciências Atmosféricas da Universidade de São Paulo",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Água",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não",
+    "tema": "Clima, Uso e Cobertura da Terra",
+    "descricao": "Após analisar o comportamento das variáveis climáticas de temperatura, precipitação e radiação solar nos últimos 35 anos nos estados de São Paulo e Rio Grande do Norte, buscou-se compreender a relação entre as mudanças observadas e a influência da cobertura e da superfície sobre esses territórios. Entre os resultados, destacam-se o aumento da temperatura média e radiação solar incidente em grande parte do estado de São Paulo e o crescimento dos acumulados de precipitação e prevalência de altas temperaturas médias e radiação solar incidente em áreas do Rio Grande do Norte.\nConsiderou-se, nesse contexto, o processo de substituição da vegetação nativa, principalmente das formações florestais e savânicas, por outros tipos de cobertura, como pastagens, canaviais e áreas urbanizadas. O objetivo foi responder se o tipo de cobertura pode alterar o perfil de tendência das variáveis climáticas e de que forma essas mudanças se relacionam com o balanço de energia e a formação de fenômenos como ilhas de calor.\nEm resumo, buscou-se compreender se a transformação da paisagem, ao modificar fluxos de energia e umidade, contribui para intensificar padrões climáticos regionais e reforçar processos de aquecimento ou alteração na distribuição das chuvas."
+  },
+  {
+    "id": 41,
+    "titulo": "Efeitos das mudanças no uso da terra na sazonalidade de variáveis atmosféricas na Amazônia",
+    "nome": "Miguel de Carvalho e Silva Diaféria",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Miguel C. S. Diaféria, Marco A. M. Franco",
+    "inst_autores": "Instituto de Astronomia, Geofísica e Ciências Atmosféricas da Universidade de São Paulo (IAG - USP)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Água, Agricultura, Pastagem, Solo, Urbano, Clima (Atmosfera e Risco Climático)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não necessito de nada específico.",
+    "tema": "Clima, Uso e Cobertura da Terra, Gases de efeito estufa",
+    "descricao": "A conversão da cobertura florestal na Amazônia Legal brasileira atua como uma forçante crítica de alteração dos ciclos biogeofísicos regionais, motivando este trabalho a investigar os efeitos das mudanças no uso e cobertura da terra sobre a tendência, a sazonalidade e a função de autocorrelação da temperatura, da precipitação e dos gases de efeito estufa (XCO2 e CH4). Utilizando a plataforma Google Earth Engine, foram processadas séries temporais para 29 Regiões de Interesse (ROIs) distribuídas pela Amazônia brasileira, as quais foram classificadas conforme o gradiente de degradação, a partir dos dados de uso e cobertura da terra do MapBiomas. A aplicação de decomposição sazonal e funções de autocorrelação revelou que o desmatamento promove mudanças no equilíbrio climático do bioma: a temperatura máxima teve sua amplitude amplificada, enquanto a mínima perdeu coerência sazonal. No ciclo hidrológico, a redução da reciclagem de umidade consolidou um regime bimodal com estações secas prolongadas. Além disso, observou-se a perda da sazonalidade natural do XCO2 e a intensificação dos ciclos de CH4 por emissões antrópicas. Conclui-se que o desmatamento contribui para a mudança do clima Amazônico, sendo componente importante das transições das novas sazonalidades observadas na região."
+  },
+  {
+    "id": 42,
+    "titulo": "TRANSFORMAÇÃO DIGITAL NA FISCALIZAÇÃO AMBIENTAL: AUTOMATIZAÇÃO COM O USO DE ALERTAS DE DETECÇÃO DE DESMATAMENTO NO SISTEMA INTEGRADO DE FISCALIZAÇÃO DA VEGETAÇÃO NATIVA (SIFVN)",
+    "nome": "PAULA MAIANA SANTANA MARTINS MALTEZ",
+    "instituicao": "INSTITUTO DE MEIO AMBIENTE E RECURSOS HÍDRICOS DO ESTADO DA BAHIA",
+    "autores": "PAULA MAIANA SANTANA MARTINS MALTEZ, NAIRA MARIA DA SILVA DUARTE, MIGUEL CALMON DA SILVA NETO",
+    "inst_autores": "INEMA",
+    "mapbiomas": "MapBiomas Alerta",
+    "grupo": "Governo Estadual e DF",
+    "aplicacao": "Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial",
+    "necessidade": "não",
+    "tema": "Desmatamento, Monitoramento Territorial",
+    "descricao": "Este trabalho apresenta o Sistema Integrado de Fiscalização da Vegetação Nativa (SIFVN), desenvolvido pelo INEMA como uma solução estruturante para o enfrentamento do desmatamento ilegal no Estado da Bahia. A iniciativa integra, de forma automatizada, os alertas de desmatamento do MapBiomas Alerta a bases de dados ambientais e ferramentas de análise geoespacial, viabilizando a triagem, validação remota e resposta célere às infrações ambientais. O sistema realiza o cruzamento automatizado dos alertas com dados de Autorizações de Supressão de Vegetação (ASV), Cadastro Estadual Florestal de Imóveis Rurais (CEFIR), áreas protegidas, Áreas de Preservação Permanente (APP) e Reservas Legais, permitindo a identificação preliminar de irregularidades e de seus respectivos responsáveis. O sistema conta ainda com inteligência para aglutinar alertas de com relação entre si, para permitir uma ação de fiscalização que contemple toda a área atingida no mesmo imóvel rural. Destaca-se o módulo de análise remota MARGeo, que possibilita a avaliação multitemporal das ocorrências, conferindo robustez técnica à validação dos alertas emitidos pelo MapBiomas. A automação dos fluxos de fiscalização permitiu ganhos expressivos em eficiência operacional, padronização dos procedimentos e redução do tempo de resposta administrativa. A iniciativa consolida um modelo de fiscalização ambiental orientado por dados, alinhado às políticas públicas de transformação digital, monitoramento territorial e combate ao desmatamento ilegal."
+  },
+  {
+    "id": 43,
+    "titulo": "Extensão rural e monitoramento apícola integrados: resíduos de pesticidas no mel e sua relação com áreas de forrageio em apiários de São Paulo.",
+    "nome": "Teresa Maria Lorizolla Mafra",
+    "instituicao": "Centro de Energia Nuclear na Agricultura",
+    "autores": "Thiago Svacina, Teresa M. L. Mafra, Júlio M. Farias, Leonardo S. Francesco, Rodrigo F. Pimpinato, Kassio F. Mendes.",
+    "inst_autores": "Centro de Energia Nuclear na Agricultura, Universidade de São Paulo; Escola Superior de Agricultura \"Luiz de Queiroz\", Universidade de São Paulo",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Agricultura, Pastagem, Solo, Urbano",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não.",
+    "tema": "Mesmo trabalho da LINHA10",
+    "descricao": "A intensificação do uso de pesticidas em paisagens agrícolas heterogêneas levanta preocupações quanto à contaminação de produtos apícolas e à exposição de abelhas a compostos potencialmente tóxicos. No estado de São Paulo, onde apiários coexistem com culturas intensivas, compreender a relação entre uso do solo e ocorrência de resíduos no mel é essencial para subsidiar práticas mais seguras. Este trabalho teve como objetivo monitorar resíduos de pesticidas em mel e relacioná-los à configuração da paisagem no entorno dos apiários. Foram estabelecidas parcerias com quatro apicultores locais, seguidas de visitas técnicas para georreferenciamento das colmeias e coleta de amostras. As análises foram realizadas por LC-MS/MS e GC-MS no CENA/USP. O uso e cobertura do solo foram caracterizados a partir da coleção 8 do MapBiomas, considerando classes como agricultura anual, perene, pastagem, floresta e mosaicos de uso, extraídas em buffers definidos pelo raio de voo das abelhas Apis mellifera (até 3 km). Os resultados indicaram detecção de pesticidas em amostras provenientes de áreas com maior proporção de agricultura intensiva, enquanto apiários inseridos em paisagens mais heterogêneas ou com maior cobertura natural apresentaram menor frequência de resíduos. Esses achados reforçam o papel da paisagem na exposição das abelhas e destacam o potencial do monitoramento integrado como ferramenta de apoio à extensão rural."
+  },
+  {
+    "id": 44,
+    "titulo": "Uso de Evidências Territoriais para Planejamento da Execução do Programa Cisternas",
+    "nome": "Vitor Leal Santana",
+    "instituicao": "Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome",
+    "autores": "Vitor Leal Santana, Camile Marques Sahb e Lilian dos Santos Rahal",
+    "inst_autores": "Secretaria Nacional de Segurança Alimentar e Nutricional do MDS",
+    "mapbiomas": "Água, Clima (Atmosfera e Risco Climático)",
+    "grupo": "Governo Federal",
+    "aplicacao": "Gestão e planejamento territorial, Políticas Públicas",
+    "necessidade": "Não",
+    "tema": "Água, Aplicações em gestão e políticas públicas",
+    "descricao": "O Programa Cisternas, coordenado pelo Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS), promove o acesso à água para consumo humano e produção de alimentos por meio de tecnologias sociais voltadas a populações rurais vulneráveis. Diante dos impactos crescentes das mudanças climáticas sobre a disponibilidade hídrica, surgiu a necessidade de incorporar evidências territoriais para orientar a expansão estratégica do Programa.\n\nO trabalho teve como objetivo identificar áreas prioritárias para futuras ações do Programa Cisternas a partir de tendências de redução da superfície de água. Para isso, foram utilizados, entre outros, dados temporais de superfície de água e tendências da plataforma MapBiomas Água, permitindo analisar regiões com projeção de decréscimo hídrico ao longo do tempo. As informações foram cruzadas com a distribuição territorial histórica do Programa, subsidiando análises de lacunas de atendimento e vulnerabilidade hídrica futura.\n\nComo resultado, o estudo tem apoiado o desenho territorial de atuação do Programa, orientando a expansão para regiões com baixa cobertura histórica, especialmente no Mato Grosso do Sul, com foco no Pantanal, além da ampliação das ações na Amazônia. A iniciativa demonstrou o potencial do uso de dados geoespaciais, incluindo o MapBiomas, para fortalecer políticas públicas de adaptação climática e segurança hídrica."
+  },
+  {
+    "id": 45,
+    "titulo": "Monitoramento socioambiental no cerrado maranhense",
+    "nome": "Felipe de oliveira carvalho",
+    "instituicao": "Universidade federal do Maranhão",
+    "autores": "Felipe de oliveira carvalho",
+    "inst_autores": "Ufma",
+    "mapbiomas": "MapBiomas Alerta, Monitor do Crédito Rural, Monitor da Recuperação, Monitor da Mineração",
+    "grupo": "Governo Estadual e DF",
+    "aplicacao": "Políticas Públicas, Ações judiciais e afins, Monitoramento de cadeia produtiva, ESG | Análises de risco | Análises de crédito | Seguro rural/ambiental, Oportunidades de negócios e avaliação de riscos",
+    "necessidade": "30 minutos",
+    "tema": "Não identificado",
+    "descricao": "Analisar os alertas vermelhos, em áreas com licenca agrossilvipastoril e com termo de compromisso ambiental"
+  },
+  {
+    "id": 46,
+    "titulo": "Da tela à terra: jovens monitorando e restaurando biomas",
+    "nome": "Igor Zulian Seleber",
+    "instituicao": "Instituto Educacional de Americana",
+    "autores": "Igor Zulian Seleber, André Roberto Pereira da Silva",
+    "inst_autores": "Instituto Educacional de Americana",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Agricultura, Pastagem, MapBiomas Alerta, Monitor da Mineração",
+    "grupo": "Educação básica",
+    "aplicacao": "Educação",
+    "necessidade": "Recursos audiovisuais para projetar, além de slides, fotos e vídeos",
+    "tema": "Educação",
+    "descricao": "O trabalho surgiu da necessidade de aproximar os estudantes das discussões ambientais contemporâneas e promover a compreensão das transformações ocorridas nos biomas brasileiros nas últimas décadas. Desenvolvido com turmas do 1º ano do ensino médio do Instituto Educacional de Americana (SP), o projeto teve como objetivo analisar as mudanças no uso e cobertura da terra no Brasil, estimulando o protagonismo juvenil e a conscientização ambiental.\nOs estudantes utilizaram dados da Coleção 10 do MapBiomas, explorando mapas, gráficos e destaques da plataforma relacionados aos biomas brasileiros e aos temas transversais água, fogo, mineração, agricultura, pastagem e desmatamento. Organizados em grupos temáticos, produziram apresentações interativas com maquetes, infográficos, realidade virtual e atividades educativas para cerca de 500 visitantes.\nComo desdobramento prático, os alunos participaram de uma ação de reflorestamento em uma APP afetada por incêndio em Santa Bárbara d’Oeste (SP), realizando o plantio de 80 mudas nativas da Mata Atlântica. O projeto fortaleceu a alfabetização geográfica, o uso crítico de dados geoespaciais e o engajamento socioambiental dos estudantes. Na apresentação oral, pretende-se discutir também o potencial do uso de dados do MapBiomas no ensino de Geografia por meio de metodologias ativas, especialmente a Aprendizagem Baseada em Projetos."
+  },
+  {
+    "id": 47,
+    "titulo": "Observatório da Chapada do Araripe",
+    "nome": "Victor Arraes Rocha Felix",
+    "instituicao": "Observatório da Chapada do Araripe",
+    "autores": "Victor Arraes Rocha Felix",
+    "inst_autores": "Observatório da Chapada do Araripe",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "ONG/Redes/GTs",
+    "aplicacao": "Pesquisa científica, Educação, Notícias/Subsídio ao debate público/Comunicação, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Ações judiciais e afins",
+    "necessidade": "Nao.",
+    "tema": "Desmatamento",
+    "descricao": "Tem havido um aumento alarmante no desmatamento na Chapada do Araripe, uma extensa Area de Proteção Ambiental entre os estados do Ceara, Pernambuco e Piauí, relacionado principalmente a licenças ambientais simplificadas, falta de monitoramento adequado e expansão da monocultura, o que tem gerado diversos problemas para a população. O crescente desmatamento tem sido denunciado principalmente pelo “Movimento Salve a Chapada do Araripe” a partir de 2024, um movimento popular organizado por diversos habitantes da região. Além de fotos e vídeos, o único dado disponível que vinha sendo utilizado pelo Movimento era do relatório do relatório de desmatamento de 2024 do MapBiomas que indicava a Chapada do Araripe como uma das áreas de proteção ambiental mais desmatadas do Brasil entre 2023 e 2024, com cerca de 6 mil hectares desmatados. O Observatório da Chapada do Araripe foi desenvolvido com o intuito de contribuir para a redução do desmatamento na região, disponibilizando mapas, gráficos e análises de dados acessíveis à população. O projeto foi desenvolvido na linguagem de programação R, e inclui visualização interativa e transparência metodológica para facilitar a reprodutibilidade científica. O objetivo é contribuir para o monitoramento territorial e para políticas públicas baseadas em evidências."
+  },
+  {
+    "id": 48,
+    "titulo": "Observando a paisagem no entorno dos fragmentos florestais com pau-brasil",
+    "nome": "Patricia da Rosa",
+    "instituicao": "Universidade do Estado do Rio de Janeiro",
+    "autores": "Patricia Rosa, Felipe Zuñe, Joelcio Freitas, Nerivaldo G. Antas, Sebastião J. Silva Neto, Haroldo C. Lima",
+    "inst_autores": "Instituto de Pesquisas Jardim Botânico do Rio de Janeiro Escola Nacional de Botânica Tropical Programa de Pós-graduação em Botânica, Universidade do Estado do Rio de Janeiro, Universidade Federal do Rio de Janeiro Museu Nacional Programa de Pós-graduação em Ciências Biológicas, Instituto Nacional da Mata Atlântica, Instituto de Pesquisas Jardim Botânico do Rio de Janeiro Diretoria de Pesquisa Científica",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não, muito obrigada",
+    "tema": "Biodiversidade, Uso e Cobertura da Terra",
+    "descricao": "A conversão e a fragmentação de habitats representam importantes ameaças à conservação de Paubrasilia echinata, árvore símbolo do Brasil ameaçada de extinção pela perda de habitat e superexploração madeireira. Este trabalho, desenvolvido como um dos capítulos de tese de doutorado, teve como objetivo analisar a dinâmica da cobertura e uso da terra (LULC) nas zonas de amortecimento de fragmentos com registros da espécie entre 1985 e 2023. Foram avaliados 140 fragmentos distribuídos em sete estados brasileiros, considerando faixas de 1 km, 5 km e 10 km no entorno dos remanescentes. Utilizaram-se dados da Coleção 9 do MapBiomas, classes de nível 1 de cobertura e uso da terra, associados às cinco linhagens genéticas da espécie: arruda-BA, arruda-RJ, café, laranja e norte. Também foi investigada a relação entre mudanças na paisagem e crescimento populacional humano, utilizando dados censitários entre 1991 e 2022 e regressão linear simples em ambiente R. Os resultados indicaram aumento das áreas urbanizadas e agropecuárias e redução da cobertura florestal nas zonas de amortecimento. As linhagens café e laranja apresentaram maior conversão de florestas em agropecuária, evidenciando maior vulnerabilidade e a necessidade de ações específicas de conservação e restauração da conectividade entre fragmentos."
+  },
+  {
+    "id": 49,
+    "titulo": "Diagnóstico do Solo da Bacia do Rio Jequitinhonha",
+    "nome": "Nathália Prestes Guerra",
+    "instituicao": "Universidade Federal dos Vales do Jequitinhonha e Mucuri",
+    "autores": "Nathália Prestes Guerra, Jussiara Dias dos Santos, Leomar Moreira Rodrigues, Luciano Cavalcante de Jesus França e Danielle Piuzana Mucida",
+    "inst_autores": "Universidade Federal dos Vales do Jequitinhonha e Mucuri (UFVJM)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Solo, Degradação",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Educação",
+    "necessidade": "Caso seja apresentação oral, será necessário datashow. Obrigada!",
+    "tema": "",
+    "descricao": "Dentre as maiores bacias hidrográficas de Minas Gerais, destaca-se a do Rio Jequitinhonha. região que integra a Reserva da Biosfera da Serra do Espinhaço (RBSE). Dada a sua importância, investigações científicas sobre degradação do solo são essenciais para desenvolver planos de mitigação que minimizem impactos adversos. A partir disso, realizamos um diagnóstico do solo dessa Bacia, através da Coleção 3 do MapBiomas Solo. Os resultados indicam que o Estoque de Carbono Orgânico do Solo (COS) na bacia supera a média nacional de 44,1 t/ha. Contudo, observou-se uma diminuição temporal: a extensão territorial com estoques entre 50 e 60 t/ha caiu de 64% em 1985 para 57% em 2024. Fisicamente, a profundidade influencia a estrutura do solo, com aumento dos teores de argila em camadas superficiais. Um fator determinante é a pedregosidade extrema (volume >90% de fragmentos grossos), que atinge 93% da área na profundidade de 90-100 cm. Esta característica limita a mecanização agrícola, funcionando como uma proteção natural para a vegetação nativa, fator importante no Cerrado, bioma que é hotspot mundial. Esses dados são capazes de auxiliar no direcionamento para produção de políticas públicas para a Agricultura, além de contribuir para o entendimento sobre a dinâmica do solo da região."
+  },
+  {
+    "id": 50,
+    "titulo": "Uso de dados do MapBiomas na operacionalização de indicadores do MISFS-R para sistemas alimentares brasileiros",
+    "nome": "Isabela Camusso",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Isabela G. Camusso, Marina M. Norde, Aline M. de Carvalho",
+    "inst_autores": "Departamento de Nutrição, Faculdade de Saúde Pública, Universidade de São Paulo (USP), São Paulo, São Paulo - Brasil\nNúcleo de Estudos e Pesquisas em Alimentação, UNIVERSIDADE ESTADUAL DE CAMPINAS (UNICAMP), Campinas, São Paulo - Brasil",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Agricultura, Pastagem, Solo, Degradação",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Não",
+    "tema": "",
+    "descricao": "A avaliação da sustentabilidade dos sistemas alimentares brasileiros ainda enfrenta limitações relacionadas à disponibilidade de indicadores ambientais espacialmente comparáveis e metodologicamente transparentes. Nesse contexto, o Índice Multidimensional de Sistemas Alimentares Sustentáveis Revisado (MISFS-R) incorporou dados do MapBiomas Collection 10 para operacionalizar indicadores relacionados à disponibilidade hídrica, mudanças no uso da terra e infraestrutura agropecuária. Foram utilizados dados da base “Coverage and transitions statistics by biomes and states”, considerando classes de uso e cobertura da terra associadas à agropecuária, florestas e recursos hídricos. A partir desses dados, foram estimados indicadores de superfície de água (AE03.1), alteração da área agrícola (AE07), desmatamento associado à agropecuária (AE10) e densidade de tratores em áreas agropecuárias (E09). \n\nOs indicadores foram calculados para as Unidades da Federação utilizando dados referentes aos períodos de 2005–2010 e 2015–2020, integrando informações do MapBiomas e do Censo Agropecuário do IBGE. Os resultados permitiram identificar heterogeneidade territorial na disponibilidade de recursos hídricos, expansão agropecuária e mecanização agrícola, além de evidenciar áreas com maior conversão de florestas nativas para usos agropecuários. O uso integrado do MapBiomas mostrou potencial para apoiar análises multidimensionais da sustentabilidade dos sistemas alimentares brasileiros em escala subnacional."
+  },
+  {
+    "id": 51,
+    "titulo": "Alterações na distribuição de manguezais do Brasil sob mudanças climáticas",
+    "nome": "Miguel Piovesana Pereira Romeiro",
+    "instituicao": "Universidade de São Paulo",
+    "autores": "Miguel P. Pereira-Romeiro, Gustavo M. Mori, Flávia M. D. Marquitti",
+    "inst_autores": "Miguel P. Pereira-Romeiro: Instituto de Biociências, Universidade de São Paulo (USP), São Paulo, Brasil\nGustavo M. Mori: Instituto de Biociências, Universidade Estadual Paulista (UNESP), São Vicente, Brasil\nFlávia M. D. Marquitti:  Instituto de Biologia, Universidade Estadual de Campinas (Unicamp), Campinas, Brasil",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m)",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Nada a declarar",
+    "tema": "",
+    "descricao": "Nos últimos anos, a expansão latitudinal de manguezais tem sido associada ao aumento das temperaturas e à redução de geadas em regiões temperadas. No Brasil, entretanto, o limite de distribuição desses ecossistemas não apresentou mudanças drásticas nas últimas décadas, apesar do aquecimento climático e da direção favorável das correntes oceânicas. Neste estudo, investigamos como a distribuição dos manguezais do Atlântico Sul pode responder a diferentes cenários de mudanças climáticas. Utilizamos dados da coleção de uso e cobertura do solo do MapBiomas para obter registros de ocorrência de manguezais, posteriormente empregados em modelos de nicho ecológico e simulações de dispersão de propágulos. Nossos resultados indicam que a temperatura mínima da superfície do mar restringe a adequabilidade de habitat além da distribuição atual dos manguezais (mesmo em cenários futuros de aquecimento climático), enquanto processos de dispersão limitam a expansão ao sul de 35º S. A expansão urbana podem levar ao estreitamento costeiro e, combinada com as restrições em expansão latitudinal, os manguezais brasileiros podem enfrentar maior vulnerabilidade, com potenciais impactos nos ciclos ecológicos, biogeoquímicos e sociais que eles sustentam. Os resultados reforçam hipóteses de restrição climática e evidenciam o papel das correntes oceânicas na distribuição dos manguezais sul-americanos."
+  },
+  {
+    "id": 52,
+    "titulo": "O Caso do Rio Tuatuari como Alerta para as Cabeceiras do Xingu",
+    "nome": "Ricardo Abad Meireles de Mendonça",
+    "instituicao": "Instituto Socioambiental",
+    "autores": "Ricardo Abad Meireles de Mendonça",
+    "inst_autores": "Instituto Socioambiental",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Fogo, Água, Solo, Degradação, Clima (Atmosfera e Risco Climático), MapBiomas Alerta, Monitor da Recuperação",
+    "grupo": "ONG/Redes/GTs",
+    "aplicacao": "Pesquisa científica, Vigilância/Fiscalização | Licenciamento ambiental | Monitoramento territorial, Gestão e planejamento territorial, Ações judiciais e afins",
+    "necessidade": "não",
+    "tema": "",
+    "descricao": "Este estudo aborda o colapso hídrico da Bacia do Rio Tuatuari, afluente vital do alto Xingu, e principal rio para o povo da etnia Yawalapiti. O trabalho foi motivado pela extrema vulnerabilidade socioambiental da região, marcada por uma seca severa que compromete a integridade do Território Indígena do Xingu (TIX).\nO objetivo é fornecer subsídio técnico para decisões urgentes, evidenciando a conexão entre intervenções humanas e desastres ambientais. A análise integrou séries temporais de sensoriamento remoto (1985–2023) sobre a dinâmica da superfície de água e ocorrência de fogo. Também foi realizada uma expedição de campo em julho de 2025 com documentação aérea por drones.\nO principal resultado encontrado foi a retração de 59% da superfície de água na bacia do Rio Tuatuari.  Outro achado importante foi o efeito da seca. O rebaixamento do lençol freático potencializou incêndios catastróficos inéditos em áreas florestais, criando um ciclo de retroalimentação de degradação."
+  },
+  {
+    "id": 53,
+    "titulo": "A contribuição de reservatórios rurais para a pegada hídrica da pecuária brasileira",
+    "nome": "Paula",
+    "instituicao": "Trase",
+    "autores": "Rafaela Flach, Paula Bernasconi, Michael J. Lathuillière",
+    "inst_autores": "Trase",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, Água, Agricultura, Pastagem, MapBiomas Alerta",
+    "grupo": "ONG/Redes/GTs",
+    "aplicacao": "Notícias/Subsídio ao debate público/Comunicação, Monitoramento de cadeia produtiva",
+    "necessidade": "Não",
+    "tema": "",
+    "descricao": "A pegada hídrica do rebanho brasileiro não inclui a evaporação dos reservatórios para a dessedentação de bovinos. Utilizamos mapas de água superficial do MapBiomas para estimar a superfície desses reservatórios em cada município brasileiro. Esses dados oferecem séries temporais anuais de superfície de água derivadas de sensoriamento remoto em alta resolução para todo o território nacional, permitindo identificar pequenos açudes e barragens antrópicas frequentemente ausentes em bases hidrológicas convencionais e inventários oficiais. O consumo de água associado à pecuária bovina mostra que 69-88% da pegada hídrica do gado é devido a evaporação dos reservatórios, representando uma área total de 0,49-0,52 Mha a-1 entre 2015 e 2017. Juntando esta informação aos dados de cadeia produtiva da carne brasileira da Trase estimamos que 51 km3 a-1 de água foram necessários para a produção com 44 km3 a-1 associados ao mercado doméstico, e o restante ao comércio internacional como China (2,57 km3) ou a União Europeia (0,71 km3) em 2017. Esses resultados demonstram que pequenos reservatórios rurais desempenham um papel central no consumo hídrico da produção de carne bovina no país, e precisam ser incorporados de forma mais explícita em análises de ciclo de vida."
+  },
+  {
+    "id": 54,
+    "titulo": "MapBiomas Alertas no Bolsa Verde: aproximando comunidades tradicionais do monitoramento territorial",
+    "nome": "Darlan Aragão Mesquita",
+    "instituicao": "Ministério do Meio Ambiente e Mudança do Clima",
+    "autores": "Darlan A Mesquita",
+    "inst_autores": "Ministério do Meio Ambiente e Mudança do Clima",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Desmatamento/Vegetação Secundária, MapBiomas Alerta",
+    "grupo": "Governo Federal",
+    "aplicacao": "Políticas Públicas",
+    "necessidade": "Não",
+    "tema": "",
+    "descricao": "O trabalho apresenta a integração do MapBiomas Alertas ao Programa Bolsa Verde, política pública ambiental federal voltada a Povos e Comunidades Tradicionais residentes em áreas prioritárias para conservação ambiental, como Resex e assentamentos ambientalmente diferenciados.\nO desafio central era a dificuldade de acesso dos gestores públicos e beneficiários a informações sobre desmatamento e pressão sobre a vegetação nativa em seus territórios. O objetivo foi criar caminhos simples e diretos para que eles públicos acompanhassem os alertas de desmatamento de suas áreas.\nEntre 2025 e 2026, o MMA e o MapBiomas desenvolveram um fluxo integrado: os limites geográficos dos territórios do Bolsa Verde foram incorporados ao MapBiomas Alertas, gerando URLs específicas por território. Esses links foram integrados ao Portal de Gestão — destinado a servidores públicos — em maio de 2026, oferecendo acesso direto aos alertas dos territórios de interesse.\nPara as famílias beneficiárias, além do acesso direto no nome de seu território, o APP e o Portal Cidadão receberão, em junho de 2026, notificação ativa sugerindo o acompanhamento territorial no MapBiomas Alertas. Essa adaptação é central para engajar diretamente as comunidades na vigilância de seus territórios.\nOs resultados esperados incluem maior engajamento comunitário na proteção territorial e o fortalecimento do monitoramento ambiental participativo."
+  },
+  {
+    "id": 55,
+    "titulo": "Desigualdade socioespacial e expansão urbana em áreas expostas a desastres nas grandes cidades brasileiras",
+    "nome": "Cassiano Bastos Moroz",
+    "instituicao": "MIT Senseable City Lab",
+    "autores": "Cassiano Bastos Moroz",
+    "inst_autores": "Pesquisa independente, continuação de tese de doutorado defendida na Universidade de Potsdam",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Urbano",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica, Políticas Públicas",
+    "necessidade": "Não",
+    "tema": "",
+    "descricao": "Eventos recentes de deslizamentos, enchentes e alagamentos no Brasil evidenciam que o risco de desastre não resulta apenas da ocorrência de perigos naturais, mas também da forma desigual como as cidades se expandem. Este trabalho amplia a análise desenvolvida para o Litoral Norte de São Paulo por Moroz & Thieken (2024), investigando se favelas e comunidades urbanas, nas cidades brasileiras com mais de 1 milhão de habitantes, apresentam trajetórias distintas de crescimento em áreas potencialmente expostas a desastres. O objetivo foi quantificar, entre 1985 e 2024, como a urbanização avançou sobre áreas expostas, comparando favelas e demais áreas urbanas. Para isso, foram integrados dados de cobertura e uso do solo do MapBiomas Coleção 10, especialmente a classe de área urbanizada, perímetros oficiais de favelas e comunidades urbanas do IBGE, e proxies de exposição a enchentes (modelo HAND) e a deslizamentos (declividade e proximidade a encostas). Os resultados indicam que a expansão urbana em áreas expostas cresceu de forma acelerada nas grandes cidades, com maior intensidade relativa em favelas, revelando como a desigualdade socioespacial amplia a exposição urbana a desastres.\n\nReferências:\nBastos Moroz, C. and Thieken, A. H.: Urban growth and spatial segregation increase disaster risk: lessons learned from the 2023 disaster on the North Coast of São Paulo, Brazil, Nat. Hazards Earth Syst. Sci., 24, 3299–3314, https://doi.org/10.5194/nhess-24-3299-2024, 2024."
+  },
+  {
+    "id": 56,
+    "titulo": "Multimodal Learning for Earth Observation: Fine-Tuning TerraMind for LULC Mapping in the Brazilian Amazon",
+    "nome": "Tiana Assis",
+    "instituicao": "Φ-lab - European Space Agency/ IUSS Pavia",
+    "autores": "Tiana Assis (1,2), Gabriel da Rocha Bragion (1), Alessandro Caiani (2)",
+    "inst_autores": "1 - Φ-lab - European Space Agency (ESA)\n2 - IUSS - School for Advanced Studies (IUSS Pavia)",
+    "mapbiomas": "Cobertura e uso da terra/Transições (incluindo Cobertura 10m), Pastagem",
+    "grupo": "Academia (Universidades/Institutos Técnicos e Instituições de Pesquisa Científica)",
+    "aplicacao": "Pesquisa científica",
+    "necessidade": "Apresentação de forma remota.",
+    "tema": "",
+    "descricao": "Land Use and Land Cover (LULC) monitoring in the Brazilian Amazon is critical for conservation policy, as the rapid and complex land use dynamics characteristic of agricultural frontier regions demand timely and accurate mapping solutions. This work explores the capabilities of TerraMind, a multi-modal geo-foundational model for Earth Observation that integrates multi-sensor, multi-temporal, and multi-modal inputs, enabling the model to learn rich cross-modal representations across diverse Earth Observation data sources. Although pre-trained for LULC prediction, TerraMind was originally trained solely on the global ESRI dataset with nine land use classes, limiting its direct applicability to complex tropical biomes such as the Amazon. To address this limitation, we propose a fine-tuning pipeline leveraging transfer learning, adopting an unfrozen encoder-decoder architecture with TerraMind as backbone and UperNet as decoder. We use the MapBiomas dataset at 10-meter spatial resolution as the reference mask, covering classes including forest formations, pasture, agriculture, and water bodies. We input Sentinel-2, Sentinel-1 SAR, and DEM. Performance is evaluated using Mean Intersection over Union (mIoU). The expected outcome of this use case is an adapted model for fast mapping and continuous monitoring of the Amazon region, capable of supporting policymakers and stakeholders on land use dynamics."
+  },
+  {
+    "id": 57,
+    "titulo": "",
+    "nome": "",
+    "instituicao": "",
+    "autores": "",
+    "inst_autores": "",
+    "mapbiomas": "",
+    "grupo": "",
+    "aplicacao": "",
+    "necessidade": "",
+    "tema": "NÚMERO DE AVALIAÇÕES POR PARECERISTA",
+    "descricao": ""
+  }
+];
+
+const CAMPOS = [
+  ['instituicao', 'Instituição/organização'],
+  ['autores', 'Autores do trabalho'],
+  ['inst_autores', 'Instituições dos autores'],
+  ['mapbiomas', 'Já usou dados do MapBiomas?'],
+  ['grupo', 'Grupo em que se enquadra'],
+  ['aplicacao', 'Onde aplica os produtos'],
+  ['necessidade', 'Necessidade para apresentação'],
+  ['tema', 'Tema'],
+];
+
+const AVALIADORES = [
+  'Amanda Coutinho', 'Bárbara Costa', 'Brendon Cantuária',
+  'Camila Damasceno', 'Dhemerson Cociane', 'Gabrielle Nunes',
+  'Julia Shimbo', 'Marisa Fonseca', 'Priscila Claro', 'Pedro Alves',
+  'Pedro Galve', 'Roberta Rocha', 'Vinicius Picanço',
+];
+
+const CRITERIOS = {
+  uso_dado:  '1) Explicitou o uso do dado',
+  clareza:   '2) Clareza do resumo',
+  impacto:   '3) Impacto/importância dos resultados',
+  afiliacao: '4) Afiliação institucional',
+};
+const CRIT_KEYS = Object.keys(CRITERIOS);
+
+const OPCOES_NOTA = [
+  { v: '',  t: '— selecione a nota —' },
+  { v: '1', t: '1 - Insuficiente' },
+  { v: '2', t: '2 - Regular' },
+  { v: '3', t: '3 - Bom' },
+  { v: '4', t: '4 - Muito bom' },
+  { v: '5', t: '5 - Excelente' },
+];
+
+let filtroAtivo = 'todos';
+
+function chaveTrabalho(trabId) { return `aval__${trabId}`; }
+function avaliadorGlobal() { return document.getElementById('avaliador-global').value; }
+
+function carregarAvaliacoesTrabalho(trabId) {
+  return JSON.parse(localStorage.getItem(chaveTrabalho(trabId)) || '{}');
+}
+
+// Retorna quantos critérios o avaliador atual já preencheu nesse trabalho.
+// Se há avaliador global, usa ele. Senão, usa o avaliador máximo do trabalho
+// (assim a barra reflete o avanço mesmo quando o usuário não selecionou ninguém no topo).
+function statusDoAvaliador(trabId) {
+  const av = avaliadorGlobal();
+  const dados = carregarAvaliacoesTrabalho(trabId);
+  if (av) {
+    if (!dados[av]) return 0;
+    return CRIT_KEYS.filter(c => dados[av][c]).length;
+  }
+  // Sem avaliador global: retorna o máximo de critérios preenchidos por qualquer avaliador
+  let max = 0;
+  Object.values(dados).forEach(v => {
+    const n = CRIT_KEYS.filter(c => v[c]).length;
+    if (n > max) max = n;
+  });
+  return max;
+}
+
+function classeStatus(trabId) {
+  const n = statusDoAvaliador(trabId);
+  if (n === 0) return '';
+  if (n === CRIT_KEYS.length) return 'completo';
+  return 'parcial';
+}
+
+function setFiltro(f) {
+  filtroAtivo = f;
+  document.querySelectorAll('.filtro').forEach(b => {
+    b.classList.toggle('ativo', b.dataset.filtro === f);
+  });
+  aplicarFiltros();
+}
+
+function aplicarFiltros() {
+  const busca = document.getElementById('busca').value.toLowerCase().trim();
+  let visiveis = 0;
+  TRABALHOS.forEach(t => {
+    const el = document.getElementById(`trab_${t.id}`);
+    if (!el) return;
+    const status = classeStatus(t.id);
+    let mostrar = true;
+    if (filtroAtivo === 'nao' && status !== '') mostrar = false;
+    if (filtroAtivo === 'parcial' && status !== 'parcial') mostrar = false;
+    if (filtroAtivo === 'completo' && status !== 'completo') mostrar = false;
+    if (busca && mostrar) {
+      const txt = (t.titulo + ' ' + t.nome + ' ' + t.tema + ' ' + t.autores).toLowerCase();
+      if (!txt.includes(busca)) mostrar = false;
+    }
+    el.classList.toggle('oculto', !mostrar);
+    if (mostrar) visiveis++;
+  });
+}
+
+function salvarAvaliacao(trabId) {
+  const av = document.getElementById(`av_${trabId}`).value;
+  const crit = document.getElementById(`crit_${trabId}`).value;
+  const nota = document.getElementById(`nota_${trabId}`).value;
+
+  if (!av) { alert('Selecione o avaliador.'); return; }
+  if (!crit) { alert('Selecione o critério.'); return; }
+  if (!nota) { alert('Selecione a nota.'); return; }
+
+  const k = chaveTrabalho(trabId);
+  const dados = JSON.parse(localStorage.getItem(k) || '{}');
+  if (!dados[av]) dados[av] = {};
+  dados[av][crit] = parseInt(nota);
+  dados[av].timestamp = new Date().toISOString();
+  localStorage.setItem(k, JSON.stringify(dados));
+
+  document.getElementById(`status_${trabId}`).textContent =
+    '✓ Salvo: ' + av + ' · ' + CRITERIOS[crit] + ' · nota ' + nota;
+  document.getElementById(`nota_${trabId}`).value = '';
+
+  atualizarCardCompleto(trabId);
+  atualizarEstatisticas();
+}
+
+function atualizarCardCompleto(trabId) {
+  const el = document.getElementById(`trab_${trabId}`);
+  if (!el) return;
+  el.classList.remove('parcial', 'completo');
+  const cls = classeStatus(trabId);
+  if (cls) el.classList.add(cls);
+  atualizarHistorico(trabId);
+  atualizarBadge(trabId);
+  atualizarProgressoTrab(trabId);
+  aplicarFiltros();
+}
+
+function atualizarProgressoTrab(trabId) {
+  const el = document.getElementById(`prog_trab_${trabId}`);
+  if (!el) return;
+  const n = statusDoAvaliador(trabId);
+  el.textContent = avaliadorGlobal() ? `${n}/4 critérios` : '—';
+}
+
+function atualizarHistorico(trabId) {
+  const el = document.getElementById(`hist_${trabId}`);
+  if (!el) return;
+  const dados = carregarAvaliacoesTrabalho(trabId);
+  const itens = [];
+  Object.entries(dados).forEach(([av, valores]) => {
+    const tags = CRIT_KEYS
+      .filter(c => valores[c])
+      .map(c => `<span class="crit-tag" onclick="editarNota(${trabId}, '${escapeAttr(av)}', '${c}')" title="Clique para editar">${CRITERIOS[c].split(')')[0]}=${valores[c]} <span class="crit-x" onclick="event.stopPropagation(); apagarNota(${trabId}, '${escapeAttr(av)}', '${c}')" title="Apagar esta nota">✕</span></span>`)
+      .join('');
+    if (tags) itens.push(`
+      <div class="historico-item">
+        <b>${escape(av)}:</b> ${tags}
+        <button class="btn-limpar-aval" onclick="apagarAvaliacoesAvaliador(${trabId}, '${escapeAttr(av)}')" title="Apagar TODAS as notas deste avaliador">🗑 limpar avaliador</button>
+      </div>`);
+  });
+  el.innerHTML = itens.length
+    ? itens.join('') + '<div class="historico-dica">💡 Clique numa nota para editar · ✕ apaga só aquela nota · 🗑 apaga tudo do avaliador</div>'
+    : '<div class="historico-vazio">Nenhuma avaliação registrada ainda.</div>';
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// Pré-preenche os selects do trabalho com a nota existente para o usuário editar
+function editarNota(trabId, av, crit) {
+  const dados = carregarAvaliacoesTrabalho(trabId);
+  if (!dados[av] || !dados[av][crit]) return;
+  document.getElementById(`av_${trabId}`).value = av;
+  document.getElementById(`crit_${trabId}`).value = crit;
+  document.getElementById(`nota_${trabId}`).value = String(dados[av][crit]);
+  document.getElementById(`status_${trabId}`).textContent =
+    `✏ Editando ${av} · ${CRITERIOS[crit]} · escolha a nova nota e clique Salvar`;
+  document.getElementById(`nota_${trabId}`).focus();
+  document.getElementById(`nota_${trabId}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Apaga uma nota específica
+function apagarNota(trabId, av, crit) {
+  if (!confirm(`Apagar a nota de "${av}" no critério "${CRITERIOS[crit]}"?`)) return;
+  const k = chaveTrabalho(trabId);
+  const dados = JSON.parse(localStorage.getItem(k) || '{}');
+  if (dados[av]) {
+    delete dados[av][crit];
+    // Se o avaliador ficou sem nenhuma nota, remove ele inteiro
+    const restantes = CRIT_KEYS.filter(c => dados[av][c]);
+    if (restantes.length === 0) delete dados[av];
+    else dados[av].timestamp = new Date().toISOString();
+  }
+  // Se o trabalho ficou sem ninguém, remove a chave inteira
+  if (Object.keys(dados).length === 0) localStorage.removeItem(k);
+  else localStorage.setItem(k, JSON.stringify(dados));
+  atualizarCardCompleto(trabId);
+  atualizarEstatisticas();
+  document.getElementById(`status_${trabId}`).textContent = '✗ Nota apagada';
+}
+
+// Apaga todas as notas de um avaliador num trabalho
+function apagarAvaliacoesAvaliador(trabId, av) {
+  if (!confirm(`Apagar TODAS as notas de "${av}" neste trabalho? Esta ação não pode ser desfeita.`)) return;
+  const k = chaveTrabalho(trabId);
+  const dados = JSON.parse(localStorage.getItem(k) || '{}');
+  delete dados[av];
+  if (Object.keys(dados).length === 0) localStorage.removeItem(k);
+  else localStorage.setItem(k, JSON.stringify(dados));
+  atualizarCardCompleto(trabId);
+  atualizarEstatisticas();
+  document.getElementById(`status_${trabId}`).textContent = `✗ Todas as notas de ${av} foram apagadas`;
+}
+
+function contarAvaliadoresNoTrabalho(trabId) {
+  const dados = carregarAvaliacoesTrabalho(trabId);
+  return Object.keys(dados).filter(av =>
+    CRIT_KEYS.some(c => dados[av][c])
+  ).length;
+}
+
+function atualizarBadge(trabId) {
+  const b = document.getElementById(`badge_${trabId}`);
+  if (!b) return;
+  const n = contarAvaliadoresNoTrabalho(trabId);
+  const meu = statusDoAvaliador(trabId);
+  b.className = 'badge';
+  if (meu === 4) b.classList.add('completo');
+  else if (meu > 0) b.classList.add('parcial');
+  b.textContent = n + ' aval.';
+}
+
+function atualizarEstatisticas() {
+  let completos = 0, parciais = 0, naoAval = 0;
+  let totalCriterios = 0;
+  TRABALHOS.forEach(t => {
+    const s = statusDoAvaliador(t.id);
+    totalCriterios += s;
+    if (s === 0) naoAval++;
+    else if (s === 4) completos++;
+    else parciais++;
+  });
+  document.getElementById('s-completos').textContent = completos;
+  document.getElementById('s-parciais').textContent = parciais;
+  document.getElementById('s-nao').textContent = naoAval;
+  const total = TRABALHOS.length;
+  // Progresso em % considera critérios preenchidos: 57 trabalhos × 4 critérios = 228 no total
+  const pct = Math.round((totalCriterios / (total * 4)) * 100);
+  document.getElementById('s-pct').textContent = pct + '%';
+  document.getElementById('prog').style.width = pct + '%';
+  atualizarConsolidacao();
+}
+
+function irParaProximo() {
+  const proximo = TRABALHOS.find(t => statusDoAvaliador(t.id) === 0);
+  if (!proximo) { alert('Você já iniciou pelo menos uma avaliação em todos os trabalhos!'); return; }
+  const el = document.getElementById(`trab_${proximo.id}`);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('foco');
+    setTimeout(() => el.classList.remove('foco'), 2000);
+    const av = avaliadorGlobal();
+    if (av) document.getElementById(`av_${proximo.id}`).value = av;
+  }
+}
+
+function render() {
+  const cont = document.getElementById('lista-trabalhos');
+  const avGlobal = avaliadorGlobal();
+  cont.innerHTML = TRABALHOS.map(t => {
+    const totalAval = contarAvaliadoresNoTrabalho(t.id);
+    const meu = avGlobal ? statusDoAvaliador(t.id) : 0;
+    const cls = classeStatus(t.id);
+    const badgeCls = meu === 4 ? 'completo' : (meu > 0 ? 'parcial' : '');
+
+    const camposHTML = CAMPOS.map(([k, lbl]) => `
+      <div class="campo">
+        <div class="campo-label">${lbl}:</div>
+        <div class="campo-valor">${escape(t[k] || '—')}</div>
+      </div>
+    `).join('');
+
+    const optAv = ['<option value="">— selecione —</option>']
+      .concat(AVALIADORES.map(a => `<option ${a === avGlobal ? 'selected' : ''}>${a}</option>`)).join('');
+    const optCrit = ['<option value="">— selecione —</option>']
+      .concat(Object.entries(CRITERIOS).map(([v, txt]) => `<option value="${v}">${txt}</option>`)).join('');
+    const optNota = OPCOES_NOTA.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+
+    return `
+      <div class="trabalho ${cls}" id="trab_${t.id}">
+        <div class="separador">— trabalho ${t.id} de ${TRABALHOS.length} —</div>
+        <div>
+          <span class="titulo-trab">${escape(t.titulo || '—')}</span>
+          <span class="badge ${badgeCls}" id="badge_${t.id}">${totalAval} aval.</span>
+        </div>
+        <div class="nome-autor">${escape(t.nome || '—')}</div>
+        ${camposHTML}
+        <div class="campo">
+          <div class="campo-label">Descrição do trabalho:</div>
+          <div class="descricao">${escape(t.descricao || '—')}</div>
+        </div>
+
+        <div class="avaliacao-box">
+          <div class="avaliacao-titulo">
+            <span>Avaliação deste trabalho</span>
+            <span class="progresso-trab" id="prog_trab_${t.id}">${avGlobal ? meu + '/4 critérios' : '—'}</span>
+          </div>
+          <div class="selects-linha">
+            <div class="select-grupo">
+              <label>Avaliador</label>
+              <select id="av_${t.id}">${optAv}</select>
+            </div>
+            <div class="select-grupo">
+              <label>Critério</label>
+              <select id="crit_${t.id}">${optCrit}</select>
+            </div>
+          </div>
+          <div class="nota-linha">
+            <label>Nota:</label>
+            <select id="nota_${t.id}">${optNota}</select>
+            <button class="btn-salvar" onclick="salvarAvaliacao(${t.id})">Salvar</button>
+          </div>
+          <div class="status-save" id="status_${t.id}"></div>
+          <div class="historico" id="hist_${t.id}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  TRABALHOS.forEach(t => atualizarHistorico(t.id));
+  atualizarEstatisticas();
+  aplicarFiltros();
+}
+
+function escape(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/\n/g, '<br>');
+}
+
+function exportarJSON() {
+  const dados = { exportado_em: new Date().toISOString(), trabalhos: {} };
+  TRABALHOS.forEach(t => {
+    const d = carregarAvaliacoesTrabalho(t.id);
+    if (Object.keys(d).length) {
+      dados.trabalhos[t.id] = { titulo: t.titulo, autor: t.nome, avaliacoes: d };
+    }
+  });
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `avaliacoes_summit_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+// Exporta CSV: uma linha por (trabalho × avaliador), com colunas separadas por ;
+// (Excel BR/PT abre direto, BOM garante acentos corretos)
+function exportarCSV() {
+  const linhas = [
+    ['ID','Titulo','Autor','Instituicao','Tema','Grupo','Avaliador',
+     'C1_Uso_do_dado','C2_Clareza','C3_Impacto','C4_Afiliacao','Media','Data']
+  ];
+  TRABALHOS.forEach(t => {
+    const dados = carregarAvaliacoesTrabalho(t.id);
+    Object.entries(dados).forEach(([av, val]) => {
+      const notas = CRIT_KEYS.map(c => val[c] || '');
+      const numericos = notas.filter(n => n !== '').map(Number);
+      const media = numericos.length ? (numericos.reduce((a,b)=>a+b,0) / numericos.length).toFixed(2) : '';
+      linhas.push([
+        t.id, t.titulo, t.nome, t.instituicao, t.tema, t.grupo, av,
+        ...notas, media, val.timestamp || ''
+      ]);
+    });
+  });
+  const csv = linhas.map(linha =>
+    linha.map(c => {
+      const s = String(c == null ? '' : c).replace(/"/g, '""');
+      return /[;"\n]/.test(s) ? `"${s}"` : s;
+    }).join(';')
+  ).join('\n');
+
+  // BOM \uFEFF para Excel reconhecer UTF-8
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `avaliacoes_summit_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// Calcula a média de um conjunto de notas (objeto {uso_dado: 4, clareza: 5, ...})
+function mediaAvaliacao(val) {
+  const notas = CRIT_KEYS.map(c => val[c]).filter(n => n != null && n !== '');
+  if (!notas.length) return null;
+  return notas.reduce((a,b) => a + Number(b), 0) / notas.length;
+}
+
+function atualizarConsolidacao() {
+  let totalAval = 0;
+  const trabalhosAvaliados = new Set();
+  const avaliadoresAtivos = new Set();
+  const linhasTabela = [];
+  const mediasPorTrabalho = [];
+  let somaGeral = 0, qtdGeral = 0;
+
+  TRABALHOS.forEach(t => {
+    const dados = carregarAvaliacoesTrabalho(t.id);
+    const mediasTrab = [];
+    Object.entries(dados).forEach(([av, val]) => {
+      const m = mediaAvaliacao(val);
+      if (m != null) {
+        totalAval++;
+        trabalhosAvaliados.add(t.id);
+        avaliadoresAtivos.add(av);
+        somaGeral += m; qtdGeral++;
+        mediasTrab.push(m);
+        linhasTabela.push({ trabId: t.id, titulo: t.titulo, autor: t.nome,
+                            av: av, notas: val, media: m });
+      }
+    });
+    if (mediasTrab.length) {
+      const mediaT = mediasTrab.reduce((a,b)=>a+b,0) / mediasTrab.length;
+      mediasPorTrabalho.push({ id: t.id, titulo: t.titulo, n: mediasTrab.length, media: mediaT });
+    }
+  });
+
+  document.getElementById('cons-total').textContent = totalAval;
+  document.getElementById('cons-trab').textContent = `${trabalhosAvaliados.size} / ${TRABALHOS.length}`;
+  document.getElementById('cons-aval').textContent = `${avaliadoresAtivos.size} / 13`;
+  document.getElementById('cons-media').textContent =
+    qtdGeral ? (somaGeral / qtdGeral).toFixed(2) : '—';
+
+  // Tabela detalhada
+  const tbody = document.getElementById('tbody-consolidacao');
+  if (linhasTabela.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="padding:20px;text-align:center;color:#999;font-style:italic">Nenhuma avaliação registrada ainda.</td></tr>';
+  } else {
+    tbody.innerHTML = linhasTabela.map((l, i) => `
+      <tr style="border-bottom: 1px solid #eee; ${i % 2 ? 'background:#fafafa' : ''}">
+        <td style="padding: 6px 8px;">${l.trabId}</td>
+        <td style="padding: 6px 8px; max-width: 280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escape(l.titulo)}">${escape(l.titulo)}</td>
+        <td style="padding: 6px 8px;">${escape(l.autor)}</td>
+        <td style="padding: 6px 8px; font-weight: 500;">${escape(l.av)}</td>
+        ${CRIT_KEYS.map(c => `<td style="padding: 6px 8px; text-align:center;">${l.notas[c] || '—'}</td>`).join('')}
+        <td style="padding: 6px 8px; text-align:center; font-weight:600; background:#fffbe6;">${l.media.toFixed(2)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Ranking
+  mediasPorTrabalho.sort((a,b) => b.media - a.media);
+  const tbodyR = document.getElementById('tbody-ranking');
+  if (mediasPorTrabalho.length === 0) {
+    tbodyR.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#999;font-style:italic">Nenhuma avaliação registrada ainda.</td></tr>';
+  } else {
+    tbodyR.innerHTML = mediasPorTrabalho.map((r, i) => {
+      const cor = i < 3 ? '#fff3cd' : (i % 2 ? '#fafafa' : 'white');
+      return `
+        <tr style="border-bottom: 1px solid #eee; background:${cor}">
+          <td style="padding: 6px 8px; font-weight:600;">${i + 1}º</td>
+          <td style="padding: 6px 8px;">${escape(r.titulo)}</td>
+          <td style="padding: 6px 8px; text-align:center;">${r.n}</td>
+          <td style="padding: 6px 8px; text-align:center; font-weight:600;">${r.media.toFixed(2)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
+
+function importarJSON() { document.getElementById('fileInput').click(); }
+
+function processarImport(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      Object.entries(d.trabalhos || {}).forEach(([trabId, info]) => {
+        const k = `aval__${trabId}`;
+        const atual = JSON.parse(localStorage.getItem(k) || '{}');
+        Object.entries(info.avaliacoes || {}).forEach(([av, val]) => {
+          atual[av] = { ...(atual[av] || {}), ...val };
+        });
+        localStorage.setItem(k, JSON.stringify(atual));
+      });
+      alert('Avaliações importadas com sucesso!');
+      render();
+    } catch (err) { alert('Erro ao importar: ' + err.message); }
+  };
+  r.readAsText(f);
+}
+
+render();
+</script>
+</body>
+</html>
